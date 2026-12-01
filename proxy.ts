@@ -28,13 +28,14 @@ const HOST_BLOG = process.env.HOST_BLOG ?? "blog.clubeforense.com.br";
 
 /**
  * FIM DA BLACK (01/12/2026, meia-noite de Brasília). Depois disso as páginas da
- * oferta deixam de existir para o público: /black, /alunoclube e o mapa de
- * escolha (todo escrito em cima da Black) levam ao preparatório, que já volta
+ * oferta deixam de existir para o público: /black e /alunoclube levam ao
+ * preparatório, que já volta
  * sozinho ao preço cheio pela data (preparatorio/oferta.ts). Feito por horário
  * para publicar antes e virar na hora certa, sem ninguém acordado.
  */
 const FIM_DA_BLACK = new Date("2026-12-01T00:00:00-03:00").getTime();
-const PAGINAS_DA_BLACK = ["/black", "/black/plataforma", "/alunoclube", "/preparatorio-escolha"];
+// O /preparatorio-escolha voltou em 01/12, sem a Black.
+const PAGINAS_DA_BLACK = ["/black", "/black/plataforma", "/alunoclube"];
 
 export function proxy(request: NextRequest) {
   if (
@@ -60,5 +61,5 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Sem matcher, isto rodaria também em `_next/static` e nas imagens, pagando
   // uma execução por arquivo servido para não fazer nada em 99% delas.
-  matcher: ["/", "/black", "/black/plataforma", "/alunoclube", "/preparatorio-escolha"],
+  matcher: ["/", "/black", "/black/plataforma", "/alunoclube"],
 };
