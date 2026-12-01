@@ -626,6 +626,23 @@ create table if not exists alunos_base (
 );
 `,
   "create index if not exists alunos_base_cpf_idx on alunos_base (cpf_hash);",
+
+  // Cada post do Instagram do Clube que o robô já leu (ver
+  // monitor/lib/instagram.ts). Guardado com o veredito porque a leitura passa
+  // pela IA e custa dinheiro: um post que não é notícia (depoimento, aula,
+  // propaganda) é julgado uma vez só, e não a cada hora. `slug` é o post do
+  // blog que nasceu dele, quando nasceu.
+  `
+create table if not exists instagram_vistos (
+  id         text primary key,
+  permalink  text not null,
+  noticia    boolean not null,
+  motivo     text not null default '',
+  slug       text,
+  status     text,
+  em         timestamptz not null default now()
+);
+`,
 ];
 
 /** Promessa da preparação em curso — o esquema só é criado uma vez por processo. */

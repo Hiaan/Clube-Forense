@@ -71,6 +71,7 @@ export async function pedirAoClaude({
   maxTokens = 8000,
   prazoMs = 90_000,
   esforco,
+  imagens,
 }: {
   /** Um dos valores de `MODELOS` — a tarefa escolhe, não esta função. */
   modelo: string;
@@ -87,6 +88,12 @@ export async function pedirAoClaude({
    * um sim/não, só cobra mais caro e faz quem clicou esperar mais.
    */
   esforco?: "low" | "medium" | "high";
+  /**
+   * Endereços públicos de imagens que o modelo deve ler junto com o texto —
+   * hoje, as artes do Instagram do Clube, onde a notícia costuma estar escrita
+   * na própria imagem e não na legenda.
+   */
+  imagens?: string[];
 }): Promise<RespostaIA> {
   const chave = process.env.ANTHROPIC_API_KEY?.trim();
   if (!chave) return { texto: null, erro: "sem chave configurada" };
@@ -112,7 +119,20 @@ export async function pedirAoClaude({
         // profundidade neles é `output_config.effort`, não a temperatura.
         ...(esforco ? { output_config: { effort: esforco } } : {}),
         system: sistema,
-        messages: [{ role: "user", content: prompt }],
+        messages: [
+          {
+            role: "user",
+            content: imagens?.length
+              ? [
+                  ...imagens.map((url) => ({
+                    type: "image",
+                    source: { type: "url", url },
+                  })),
+                  { type: "text", text: prompt },
+                ]
+              : prompt,
+          },
+        ],
       }),
     });
 

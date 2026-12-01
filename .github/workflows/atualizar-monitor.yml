@@ -33,3 +33,16 @@ jobs:
           curl -fsS "$BASE_URL/api/cron" \
             -H "Authorization: Bearer $CRON_SECRET" \
             && echo "" && echo "Coleta acionada com sucesso."
+
+      - name: Acionar o robô do Instagram
+        # Separado da coleta: transforma as notícias do Instagram do Clube em
+        # posts do blog. Falhar aqui não pode marcar a coleta como falha.
+        if: always()
+        continue-on-error: true
+        env:
+          BASE_URL: ${{ vars.MONITOR_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$BASE_URL" ]; then exit 0; fi
+          curl -fsS --max-time 320 "$BASE_URL/api/instagram" \
+            -H "Authorization: Bearer $CRON_SECRET" && echo ""

@@ -27,7 +27,7 @@ import { NIVEL_LABEL, type Nivel } from "./tipos";
 import { type Ficha } from "./pautas";
 import { type Fatos } from "./reescrever";
 
-const SISTEMA = `Você escreve o blog do Clube Forense, um preparatório brasileiro para o concurso de MÉDICO-LEGISTA (perito médico-legal).
+export const SISTEMA = `Você escreve o blog do Clube Forense, um preparatório brasileiro para o concurso de MÉDICO-LEGISTA (perito médico-legal).
 
 Quem lê é médico, adulto, decidindo se vale estudar para um concurso. Escreva de igual para igual: direto, sem euforia de anúncio, sem adjetivo que não carregue informação.
 
