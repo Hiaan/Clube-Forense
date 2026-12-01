@@ -120,6 +120,27 @@ const rotulo = (campo: string) => {
 
 type EmpresaAviso = { id: number; nome: string; whatsapp_leads: string | null };
 
+export type RotaWhatsapp = { id: number; campanha: string; numeros: string };
+
+export const rotasDaEmpresa = (empresaId: number) =>
+  consulta<RotaWhatsapp>("select id, campanha, numeros from whatsapp_rotas where empresa_id = $1 order by campanha", [empresaId]);
+
+/**
+ * Para quais números vai um lead: os das regras cuja campanha está no nome da campanha do lead
+ * (sem diferença de maiúsculas); sem regra que case, os números padrão do cliente.
+ */
+export function numerosParaLead(padrao: string | null, rotas: RotaWhatsapp[], campanha: string | null) {
+  const nome = (campanha ?? "").toLocaleLowerCase("pt-BR");
+  const casadas = nome ? rotas.filter((r) => nome.includes(r.campanha.toLocaleLowerCase("pt-BR"))) : [];
+  return casadas.length ? [...new Set(casadas.flatMap((r) => numerosDe(r.numeros)))] : numerosDe(padrao);
+}
+
+/** Todos os números que recebem leads do cliente (padrão e regras), para o teste. */
+export async function todosOsNumeros(empresa: EmpresaAviso) {
+  const rotas = await rotasDaEmpresa(empresa.id);
+  return [...new Set([...numerosDe(empresa.whatsapp_leads), ...rotas.flatMap((r) => numerosDe(r.numeros))])];
+}
+
 /** Monta o aviso. Respostas que são horários (a Meta manda em UTC ou GMT-x) saem no horário da Flórida. */
 export function mensagemDoLead(empresa: string, lead: LeadParaAviso) {
   const linhas = [`🔔 *Novo lead* — ${empresa}`, ""];
@@ -149,8 +170,8 @@ export function mensagemDoLead(empresa: string, lead: LeadParaAviso) {
 export async function avisarLeadsNovos(empresaId: number) {
   if (!ponteConfigurada()) return { enviados: 0 };
   const empresa = await umaLinha<{ nome: string; whatsapp_leads: string | null }>("select nome, whatsapp_leads from empresas where id = $1", [empresaId]);
-  const numeros = numerosDe(empresa?.whatsapp_leads);
-  if (!empresa || !numeros.length) return { enviados: 0 };
+  const rotas = await rotasDaEmpresa(empresaId);
+  if (!empresa || (!numerosDe(empresa.whatsapp_leads).length && !rotas.length)) return { enviados: 0 };
 
   // Reserva os leads antes de enviar (o webhook e a sincronização podem rodar juntos): cada um sai uma vez só.
   const leads = await consulta<LeadParaAviso>(
@@ -170,7 +191,7 @@ export async function avisarLeadsNovos(empresaId: number) {
     let algum = false;
     if (!foraDoAr) {
       const texto = mensagemDoLead(empresa.nome, lead);
-      for (const numero of numeros) {
+      for (const numero of numerosParaLead(empresa.whatsapp_leads, rotas, lead.campanha)) {
         try {
           await enviarWhatsapp(numero, texto);
           algum = true;
@@ -195,7 +216,7 @@ export async function avisarLeadsNovos(empresaId: number) {
 
 /** Mensagem de teste para os números do cliente. Devolve os números e os erros ("(83) 9…: motivo"). */
 export async function enviarTeste(empresa: EmpresaAviso) {
-  const numeros = numerosDe(empresa.whatsapp_leads);
+  const numeros = await todosOsNumeros(empresa);
   const texto = `✅ *Teste do painel T9* — ${empresa.nome}\n\nA partir de agora, cada lead novo dos formulários dos anúncios chega aqui na hora, com nome, contato e respostas.`;
   const erros: string[] = [];
   for (const n of numeros) {
@@ -216,7 +237,7 @@ export async function enviarTeste(empresa: EmpresaAviso) {
  * (envio manual, botão na aba Leads) ou, sem id, o lead de formulário mais recente.
  */
 export async function enviarLead(empresa: EmpresaAviso, leadId?: number) {
-  const numeros = numerosDe(empresa.whatsapp_leads);
+  const rotas = await rotasDaEmpresa(empresa.id);
   const lead = await umaLinha<LeadParaAviso & { recebido_em: string }>(
     leadId
       ? "select id, nome, email, whatsapp, campanha, dados, recebido_em from leads where empresa_id = $1 and id = $2"
@@ -224,6 +245,7 @@ export async function enviarLead(empresa: EmpresaAviso, leadId?: number) {
           where empresa_id = $1 and meta_lead_id is not null order by recebido_em desc limit 1`,
     leadId ? [empresa.id, leadId] : [empresa.id],
   );
+  const numeros = lead ? numerosParaLead(empresa.whatsapp_leads, rotas, lead.campanha) : numerosDe(empresa.whatsapp_leads);
   if (!lead || !numeros.length) return { numeros, lead: null, erros: [] as string[] };
   const texto = mensagemDoLead(empresa.nome, lead);
   const erros: string[] = [];
@@ -257,7 +279,7 @@ export async function enviarLeadsDeHoje(empresa: EmpresaAviso) {
     if (r.erros.length < r.numeros.length) enviados.push(p.nome ?? `lead ${p.id}`);
     erros.push(...r.erros);
   }
-  return { numeros: numerosDe(empresa.whatsapp_leads), enviados, erros };
+  return { numeros: await todosOsNumeros(empresa), enviados, erros };
 }
 
 export type EnvioRecente = { empresa: string | null; numero: string; ok: boolean; erro: string | null; criado_em: string; lead: string | null };

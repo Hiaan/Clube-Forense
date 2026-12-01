@@ -139,3 +139,32 @@ export async function importarCsvLeads(_: Estado, f: FormData): Promise<Estado> 
     return falha(erroDe(e));
   }
 }
+
+// ---------- Leads por campanha ----------
+
+export async function adicionarRota(_: Estado, f: FormData): Promise<Estado> {
+  const r = await empresaDaEquipe(f);
+  if (!r) return falha("Cliente não encontrado.");
+  const campanha = String(f.get("campanha") ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const numeros = numerosDe(String(f.get("numeros") ?? "").slice(0, 500));
+  if (campanha.length < 3) return falha("Digite o nome da campanha (ou um trecho dele, com pelo menos 3 letras).");
+  if (!numeros.length) return falha("Não reconheci o número. Use DDD + número, por exemplo (83) 99999-9999.");
+  const total = await umaLinha<{ n: number }>("select count(*)::int as n from whatsapp_rotas where empresa_id = $1", [r.empresa.id]);
+  if ((total?.n ?? 0) >= 30) return falha("O limite é de 30 regras por cliente.");
+  // Primeira regra num cliente sem números: os leads antigos não viram aviso agora.
+  if (!numerosDe(r.empresa.whatsapp_leads).length && !(total?.n ?? 0)) {
+    await consulta("update leads set whatsapp_avisado_em = now() where empresa_id = $1 and whatsapp_avisado_em is null", [r.empresa.id]);
+  }
+  await consulta("insert into whatsapp_rotas (empresa_id, campanha, numeros) values ($1, $2, $3)", [r.empresa.id, campanha, numeros.map((n) => `+${n}`).join(",")]);
+  await registrar(r.u.id, r.empresa.id, "whatsapp.rota", campanha);
+  revalidatePath("/painel", "layout");
+  return sucesso(`Pronto: leads das campanhas com "${campanha}" no nome vão para ${numeros.map(numeroLegivel).join(", ")}.`);
+}
+
+export async function excluirRota(f: FormData) {
+  const r = await empresaDaEquipe(f);
+  if (!r) return;
+  await consulta("delete from whatsapp_rotas where id = $1 and empresa_id = $2", [Number(f.get("rota")), r.empresa.id]);
+  await registrar(r.u.id, r.empresa.id, "whatsapp.rota-excluir", String(f.get("rota")));
+  revalidatePath("/painel", "layout");
+}

@@ -436,6 +436,14 @@ const ESQUEMA = [
     criado_em timestamptz not null default now(),
     unique (empresa_id, chave)
   )`,
+  // Direcionamento de leads por campanha: o lead da campanha que contém o trecho vai para estes números.
+  `create table if not exists whatsapp_rotas (
+    id serial primary key,
+    empresa_id integer not null references empresas on delete cascade,
+    campanha text not null,
+    numeros text not null,
+    criado_em timestamptz not null default now()
+  )`,
   `create index if not exists leads_contato_auto on leads (empresa_id, recebido_em) where contato_auto_em is null`,
   `create index if not exists crm_eventos_pendentes on crm_eventos (empresa_id, criado_em) where enviado_em is null`,
 ];
