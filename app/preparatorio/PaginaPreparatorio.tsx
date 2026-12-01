@@ -147,6 +147,12 @@ export default async function PaginaPreparatorio({
   const preco = black ? PRECO_BLACK : PRECO_CHEIO;
   const parcela = PARCELA[versao];
   const c = concurso;
+  // Fora da Black o link do estado vai sem o cupom BLACK (01/12/2026).
+  const linkCompra = c
+    ? black
+      ? c.checkout
+      : c.checkout.replace(/[?&]coupon=BLACK$/, "")
+    : CHECKOUT[versao];
   const campanha = c
     ? c.faixa
     : `Black Forense · preparatório de ${reais(PRECO_CHEIO)} por ${reais(PRECO_BLACK)}`;
@@ -191,7 +197,7 @@ export default async function PaginaPreparatorio({
               ? c.schema.descricao
               : "Preparatório para qualquer concurso de médico legista do Brasil, com professores que são médicos legistas: aulas, material pré-edital e atualização pós-edital, mais de 25 mil questões, eBooks e mapas mentais de Medicina Legal.",
             preco,
-            checkout: c ? c.checkout : CHECKOUT[versao],
+            checkout: linkCompra,
             assuntos: c?.schema.assuntos,
           }),
           perguntas(faq),
@@ -642,7 +648,7 @@ export default async function PaginaPreparatorio({
                 </p>
               )}
               <a
-                href={c ? c.checkout : CHECKOUT[versao]}
+                href={linkCompra}
                 data-valor={preco}
                 target="_blank"
                 rel="noopener noreferrer"
