@@ -6,6 +6,7 @@ import { chamarTodos } from "@/lib/painel/whatsappCliente";
 import { enviarRelatoriosDevidos } from "@/lib/painel/relatorioWhatsapp";
 import { verificarAlertas } from "@/lib/painel/alertasConta";
 import { rotinaDoPlacar } from "@/lib/placar/relatorio";
+import { saudeDosLeads } from "@/lib/painel/saudeLeads";
 
 // A ponte do WhatsApp (sempre ligada no PC da T9) chama esta rota de tempos em tempos:
 // o painel busca os leads de formulário novos e manda o aviso, sem ninguém clicar em nada.
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
   // Placar (o produto à parte): números, relatórios e alertas das agências assinantes.
   const placar = await rotinaDoPlacar().catch((e) => ({ erro: e instanceof Error ? e.message : String(e) }));
   if ("erro" in placar || placar.relatorios || placar.alertas) console.log("[placar]", JSON.stringify(placar));
+  // Diagnóstico de cada rodada (e alerta por e-mail se o WhatsApp da T9 caiu ou os leads pararam).
+  const saude = await saudeDosLeads().catch((e) => ({ erro: e instanceof Error ? e.message : String(e) }));
+  console.log("[leads] saude", JSON.stringify({ ...saude, buscados: resultado.map((r) => ({ e: r.empresa, leads: r.leads, enviados: r.enviados, erro: r.erro })) }));
   const novos = resultado.reduce((s, r) => s + r.enviados, 0);
   if (novos || resultado.some((r) => r.erro) || horas > 3) console.log("[whatsapp] rotina", horas, "h", JSON.stringify(resultado));
   return Response.json({ ok: true, horas, resultado, chamadas, relatorios: relatorios.length, alertas: alertas.length });
