@@ -24,7 +24,7 @@ import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import makeWASocket, { Browsers, DisconnectReason, jidNormalizedUser, useMultiFileAuthState as abrirSessao } from "baileys";
+import makeWASocket, { Browsers, DisconnectReason, fetchLatestWaWebVersion, jidNormalizedUser, useMultiFileAuthState as abrirSessao } from "baileys";
 import QRCode from "qrcode";
 
 // PORT: o nome que as plataformas de nuvem (Railway, Render, Fly) usam para dizer a porta.
@@ -38,6 +38,21 @@ const MAX_CLIENTES = Number(process.env.PONTE_MAX_CLIENTES || 20);
 /** Intervalo mínimo entre duas mensagens do mesmo número: rajada é o que mais chama atenção do WhatsApp. */
 const INTERVALO = Number(process.env.PONTE_INTERVALO_MS || 4000);
 const TENTATIVAS = 3;
+/** Depois de parar (três quedas seguidas), espera estes minutos e tenta de novo, sem ninguém clicar. */
+const RETOMADA_MIN = Math.max(10, Number(process.env.PONTE_RETOMADA_MIN || 30));
+
+/** Versão atual do WhatsApp Web (guardada por 6 horas); sem resposta, a da própria biblioteca. */
+let versaoGuardada = null;
+async function versaoDoWhatsapp() {
+  if (versaoGuardada && Date.now() - versaoGuardada.quando < 6 * 3600000) return versaoGuardada.version;
+  const r = await fetchLatestWaWebVersion({ signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (r?.isLatest && r.version) {
+    versaoGuardada = { version: r.version, quando: Date.now() };
+    log("versão do WhatsApp Web:", r.version.join("."));
+    return r.version;
+  }
+  return versaoGuardada?.version;
+}
 /** Quanto tempo um QR de cliente fica sendo renovado sem ninguém ler, antes de a ponte desistir. */
 const ESPERA_QR_MS = Number(process.env.PONTE_ESPERA_QR_MS || 3 * 60_000);
 /** Onde está o painel (para avisar o endereço do túnel) e o painel de métricas do cloudflared. */
@@ -85,10 +100,14 @@ class Sessao {
 
   async conectar() {
     this.ligada = true;
+    clearTimeout(this.retomada);
     await fs.mkdir(this.pasta, { recursive: true });
     const { state, saveCreds } = await abrirSessao(this.pasta);
     this.estado.fase = "conectando";
+    // A versão do WhatsApp Web muda com frequência; conectar com uma antiga faz o WhatsApp recusar (405).
+    const version = await versaoDoWhatsapp();
     const sock = makeWASocket({
+      ...(version ? { version } : {}),
       auth: state,
       logger: calado,
       // Sempre como navegador: outra identidade faz o WhatsApp derrubar a conexão antes do QR, em laço.
@@ -156,8 +175,17 @@ class Sessao {
         // Três quedas seguidas e a sessão para: insistir contra o WhatsApp não resolve e pode custar o número.
         if (this.quedas >= TENTATIVAS) {
           this.estado.fase = "parada";
-          this.estado.erro = `a conexão caiu ${this.quedas} vezes seguidas (${codigo ?? "sem código"}) e parei de tentar`;
-          return void log(this.rotulo, this.estado.erro, lastDisconnect?.error?.message || "");
+          this.estado.erro = `a conexão caiu ${this.quedas} vezes seguidas (${codigo ?? "sem código"}); nova tentativa em ${RETOMADA_MIN} minutos`;
+          log(this.rotulo, this.estado.erro, lastDisconnect?.error?.message || "");
+          // Parada não é para sempre: tenta de novo com calma (versão nova do WhatsApp, rede que voltou).
+          clearTimeout(this.retomada);
+          this.retomada = setTimeout(() => {
+            if (!this.ligada || this.estado.fase !== "parada") return;
+            this.quedas = 0;
+            log(this.rotulo, "tentando reconectar depois da parada");
+            this.conectar().catch((e) => log(this.rotulo, "não reconectou", e?.message || e));
+          }, RETOMADA_MIN * 60000);
+          return;
         }
         const espera = normal ? 2000 : 5000 * this.quedas;
         this.estado.fase = "conectando";
