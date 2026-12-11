@@ -6,6 +6,20 @@
 // O token da API vai na variável CLUBE_FORENSE_TOKEN. Este é segredo de
 // verdade — ele autoriza criar contas — então, diferente da URL da planilha,
 // não pode ser embutido no código.
+//
+// O TOKEN DECIDE O ACESSO GRATUITO (desde 12/2026). Na Eagle ele é gerado em
+// Ferramentas > Tokens de cadastro, com os grupos de acesso e os dias. Quem se
+// cadastra aqui é matriculado nesses grupos. Trocar o grupo ou os dias é gerar
+// outro token lá e colar na variável — sem mexer em código.
+//
+// QUEM JÁ TEM CONTA NA PLATAFORMA (aluno pagante, cadastro antigo) não cria
+// outra: a API é consultada antes (check-user) e, nesse caso, o pedido vai sem
+// senha — a Eagle só acrescenta o acesso gratuito à conta existente, e a senha
+// dela continua a mesma. Antes disto, esse caso recebia "e-mail já
+// cadastrado" e a pessoa não conseguia abrir o mapa.
+//
+// A pessoa NÃO é levada logada para a plataforma: o cadastro libera o mapa e
+// a conta fica pronta para ela entrar quando quiser.
 
 import { enviarBoasVindas } from "../../lib/email";
 import { registrarLead } from "../../lib/leadsRepo";
@@ -13,7 +27,28 @@ import { criarSessao } from "../../lib/sessao";
 
 export const dynamic = "force-dynamic";
 
-const ENDPOINT = "https://api.clubeforense.com.br/api/v1/webhooks/external-register";
+const API = "https://api.clubeforense.com.br/api/v1";
+const ENDPOINT = `${API}/webhooks/external-register`;
+
+/**
+ * A conta já existe na plataforma? `null` quando a consulta falhou — aí segue
+ * como conta nova, que é o caso comum, e a própria API recusa se não for.
+ */
+async function contaExiste(email: string, sinal: AbortSignal): Promise<boolean | null> {
+  try {
+    const r = await fetch(`${API}/auth/check-user/${encodeURIComponent(email)}`, {
+      signal: sinal,
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!r.ok) return null;
+    const d = (await r.json()) as { exists?: boolean; data?: { exists?: boolean } };
+    const existe = d.data?.exists ?? d.exists;
+    return typeof existe === "boolean" ? existe : null;
+  } catch {
+    return null;
+  }
+}
 const ORIGEM = "mapa-concursos";
 
 interface Corpo {
@@ -67,6 +102,8 @@ export async function POST(request: Request) {
   const timer = setTimeout(() => controlador.abort(), 15_000);
 
   try {
+    const existe = await contaExiste(email, controlador.signal);
+
     const resp = await fetch(ENDPOINT, {
       method: "POST",
       signal: controlador.signal,
@@ -75,14 +112,30 @@ export async function POST(request: Request) {
         name: nome,
         email,
         cell_phone: celular,
-        password: senha,
-        password_confirmation: senha,
+        // Conta existente: sem senha, para só receber o acesso gratuito.
+        ...(existe ? {} : { password: senha, password_confirmation: senha }),
         source: ORIGEM,
         token,
       }),
     });
 
     const texto = await resp.text();
+
+    // `suspended`: a conta existe e está bloqueada na plataforma. A Eagle
+    // responde 2xx, mas não é cadastro feito — não abre o mapa.
+    let situacao = "";
+    try {
+      situacao = String(JSON.parse(texto)?.data?.status ?? "");
+    } catch {
+      situacao = "";
+    }
+    if (resp.ok && situacao === "suspended") {
+      console.error(`external-register: conta suspensa (${email})`);
+      return erro(
+        "Sua conta na plataforma está suspensa. Fale com a equipe pelo WhatsApp.",
+        403,
+      );
+    }
 
     if (!resp.ok) {
       // A API pode recusar por e-mail já cadastrado ou validação. Repassamos a
