@@ -362,8 +362,61 @@ export async function gravarPost(p: PostParaGravar): Promise<number | null> {
 
 export async function apagarPost(id: number): Promise<void> {
   if (!bancoConfigurado()) return;
+  await apagarPosts([id]);
+}
+
+/**
+ * Apaga vários. O link de origem dos posts do robô fica em
+ * `posts_descartados`, para a notícia não voltar na próxima passada.
+ */
+export async function apagarPosts(ids: number[]): Promise<number> {
+  if (!bancoConfigurado() || !ids.length) return 0;
   await garantirEsquema();
-  await sql().query("delete from posts where id = $1", [id]);
+  await sql().query(
+    `insert into posts_descartados (fonte_url, titulo)
+     select fonte_url, titulo from posts
+      where id = any($1::bigint[]) and origem = 'robo' and fonte_url is not null
+     on conflict (fonte_url) do nothing`,
+    [ids],
+  );
+  const l = (await sql().query("delete from posts where id = any($1::bigint[]) returning id", [
+    ids,
+  ])) as unknown[];
+  return l.length;
+}
+
+export interface ResultadoMassa {
+  feitos: number;
+  /** Publicar: os que ficaram de fora por falta de título ou texto. */
+  pulados: number;
+}
+
+/**
+ * Muda o status de vários de uma vez. Publicar segue a mesma trava do
+ * `publicarEmLote`: sem título, sem texto ou com o aviso de texto incompleto
+ * não vai ao ar.
+ */
+export async function mudarStatusEmMassa(
+  ids: number[],
+  status: StatusPost,
+): Promise<ResultadoMassa> {
+  if (!bancoConfigurado() || !ids.length) return { feitos: 0, pulados: 0 };
+  await garantirEsquema();
+  if (status === "publicado") {
+    const l = (await sql().query(
+      `update posts set status = 'publicado', publicado_em = coalesce(publicado_em, now()), atualizado_em = now()
+        where id = any($1::bigint[]) and trim(titulo) <> '' and trim(corpo) <> ''
+          and corpo not like '%TEXTO INCOMPLETO%'
+        returning id`,
+      [ids],
+    )) as unknown[];
+    return { feitos: l.length, pulados: ids.length - l.length };
+  }
+  const l = (await sql().query(
+    "update posts set status = $2, atualizado_em = now() where id = any($1::bigint[]) returning id",
+    [ids, status],
+  )) as unknown[];
+  return { feitos: l.length, pulados: 0 };
 }
 
 /** True quando o slug já é de outro post. O painel usa para avisar antes de gravar. */
@@ -422,6 +475,15 @@ export async function gravarDoRobo(
     // now()`), e esse buraco só aparece quando alguém pergunta por que o post
     // não está no ar. Em revisão, data vazia é normal.
     const em = status === "publicado" ? (informada ?? new Date().toISOString()) : informada;
+
+    // Notícia cujo post alguém já apagou no painel não volta.
+    if (p.fonteUrl) {
+      const descartado = (await sql().query(
+        "select 1 from posts_descartados where fonte_url = $1",
+        [p.fonteUrl],
+      )) as unknown[];
+      if (descartado.length) return false;
+    }
 
     const linhas = (await sql().query(
       `insert into posts (slug, titulo, resumo, corpo, capa_url, capa_credito, uf,

@@ -10,6 +10,7 @@ import Link from "next/link";
 import BotaoImportar from "./BotaoImportar";
 import BotaoPesquisar from "./BotaoPesquisar";
 import BotaoPublicarTodos from "./BotaoPublicarTodos";
+import FormEmMassa from "./FormEmMassa";
 import { contarEmRevisao, listarTodos, type StatusPost } from "../../../lib/postsRepo";
 import { lerUltimaColeta } from "../../../lib/sistemaRepo";
 import { lerResumoVisitas, lerVisitasPorSlug } from "../../../lib/visitasRepo";
@@ -192,7 +193,8 @@ export default async function PaginaPosts({
         })}
       </nav>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+      <FormEmMassa total={posts.length}>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-gray-200 bg-white">
         {posts.length === 0 ? (
           <p className="px-5 py-12 text-center text-sm text-gray-500">
             {aba === "revisao"
@@ -204,10 +206,19 @@ export default async function PaginaPosts({
             {posts.map((p) => {
               const orgao = p.orgao ? orgaoPorSlug(p.orgao) : null;
               return (
-                <li key={p.id}>
+                <li key={p.id} className="flex items-start transition hover:bg-gray-50">
+                  <label className="flex cursor-pointer self-stretch py-4 pl-5 pr-1">
+                    <input
+                      type="checkbox"
+                      name="ids"
+                      value={p.id}
+                      className="mt-1 h-4 w-4 accent-gray-900"
+                      aria-label={`Marcar “${p.titulo}”`}
+                    />
+                  </label>
                   <Link
                     href={`/admin/posts/${p.id}`}
-                    className="flex items-start gap-4 px-5 py-4 transition hover:bg-gray-50"
+                    className="flex min-w-0 flex-1 items-start gap-4 py-4 pl-3 pr-5"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -257,6 +268,7 @@ export default async function PaginaPosts({
           </ul>
         )}
       </div>
+      </FormEmMassa>
     </div>
   );
 }

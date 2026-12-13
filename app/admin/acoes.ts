@@ -36,7 +36,9 @@ import {
 } from "../lib/provasRepo";
 import {
   apagarPost,
+  apagarPosts,
   gravarPost,
+  mudarStatusEmMassa,
   lerPorId,
   publicarEmLote,
   slugOcupado,
@@ -1172,6 +1174,45 @@ export async function despublicarPostAcao(
     return { ok: true, mensagem: "Saiu do ar e voltou para rascunho." };
   } catch (e) {
     return { ok: false, mensagem: e instanceof Error ? e.message : "Falha ao despublicar." };
+  }
+}
+
+/** A barra de ações em massa da lista do blog. */
+export async function postsEmMassaAcao(
+  _anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  try {
+    await exigirAdmin();
+    const ids = dados
+      .getAll("ids")
+      .map((x) => Number(x))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    const acao = String(dados.get("acao") ?? "");
+    if (!ids.length) return { ok: false, mensagem: "Marque ao menos um post." };
+
+    let mensagem: string;
+    const plural = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
+    if (acao === "apagar") {
+      mensagem = `${plural(await apagarPosts(ids))} apagado(s).`;
+    } else if (acao === "publicar" || acao === "revisao" || acao === "rascunho") {
+      const status = acao === "publicar" ? "publicado" : acao;
+      const r = await mudarStatusEmMassa(ids, status);
+      mensagem =
+        acao === "publicar"
+          ? `${plural(r.feitos)} no ar.${r.pulados ? ` ${plural(r.pulados)} ficou(aram) de fora por falta de título ou texto.` : ""}`
+          : acao === "revisao"
+            ? `${plural(r.feitos)} na fila de revisão.`
+            : `${plural(r.feitos)} fora do ar, como rascunho.`;
+    } else {
+      return { ok: false, mensagem: "Ação desconhecida." };
+    }
+    revalidatePath("/blog");
+    revalidatePath("/admin/posts");
+    revalidatePath("/");
+    return { ok: true, mensagem };
+  } catch (e) {
+    return { ok: false, mensagem: e instanceof Error ? e.message : "Falha na ação em massa." };
   }
 }
 
