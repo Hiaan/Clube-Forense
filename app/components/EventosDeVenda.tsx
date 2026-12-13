@@ -21,6 +21,7 @@
 import { useEffect } from "react";
 
 import { rastrear } from "./PixelMeta";
+import { marcarCliqueDeCompra } from "./rastro";
 
 export default function EventosDeVenda({
   produto,
@@ -51,6 +52,9 @@ export default function EventosDeVenda({
       // Appmax (carrinho.app) desde 26/11/2026; a Eduzz fica por segurança.
       if (href.includes("carrinho.app") || href.includes("eduzz.com")) {
         const v = Number(link.dataset.valor);
+        // Antes de abrir: o código do clique (trk) e as UTM vão para o
+        // checkout, e o clique fica registrado (Origem das vendas no painel).
+        marcarCliqueDeCompra(link, Number.isFinite(v) && v > 0 ? v : valor);
         rastrear("InitiateCheckout", {
           content_name: produto,
           value: Number.isFinite(v) && v > 0 ? v : valor,

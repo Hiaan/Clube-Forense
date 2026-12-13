@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 
 import DadosEstruturados from "./components/DadosEstruturados";
+import GuardaOrigem from "./components/GuardaOrigem";
 import PixelMeta from "./components/PixelMeta";
 import { TOTAL_APROVADOS } from "./monitor/lib/aprovados";
 import { grafo, organizacao, site } from "./lib/schema";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         {/* Depois do conteúdo: medição nunca na frente do que a pessoa veio ler. */}
         <PixelMeta />
+        <GuardaOrigem />
       </body>
     </html>
   );

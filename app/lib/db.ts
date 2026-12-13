@@ -627,6 +627,83 @@ create table if not exists alunos_base (
 `,
   "create index if not exists alunos_base_cpf_idx on alunos_base (cpf_hash);",
 
+  // ORIGEM DAS VENDAS (aba Origem do painel; ver lib/origemVendas.ts).
+  //
+  // Um clique no botão de compra do site. `cid` é o código que vai junto para
+  // o checkout (trk=) e liga o clique à venda quando a Appmax devolve. Nada de
+  // IP, cookie ou dado pessoal: a página, o kit, as UTM e de onde a pessoa
+  // entrou. `fbclid` vira só sim/não.
+  `
+create table if not exists checkout_cliques (
+  id           bigserial primary key,
+  cid          text not null unique,
+  criado_em    timestamptz not null default now(),
+  pagina       text,
+  kit          text,
+  valor        numeric(12,2),
+  utm_source   text,
+  utm_medium   text,
+  utm_campaign text,
+  utm_content  text,
+  utm_term     text,
+  entrada      text,
+  referencia   text,
+  primeira     jsonb,
+  fbclid       boolean not null default false,
+  teste        boolean not null default false
+);
+`,
+  "create index if not exists checkout_cliques_em_idx on checkout_cliques (criado_em desc);",
+
+  // Uma venda avisada pela Appmax (webhook). A chave é o id do pedido lá: o
+  // mesmo pedido chega várias vezes (criado, aprovado, estornado) e cai na
+  // mesma linha. `bruto` guarda o aviso inteiro porque a Appmax não publica a
+  // lista de campos — se a UTM vier num lugar que não previmos, dá para ler
+  // depois sem perder venda.
+  `
+create table if not exists vendas_appmax (
+  id            text primary key,
+  evento        text,
+  status        text,
+  paga          boolean not null default false,
+  desfeita      boolean not null default false,
+  valor         numeric(12,2),
+  produto       text,
+  kit           text,
+  cliente_nome  text,
+  cliente_email text,
+  metodo        text,
+  parcelas      integer,
+  utm           jsonb,
+  trk           text,
+  criada_em     timestamptz,
+  paga_em       timestamptz,
+  bruto         jsonb,
+  atualizado_em timestamptz not null default now()
+);
+`,
+  "create index if not exists vendas_appmax_em_idx on vendas_appmax (coalesce(paga_em, criada_em) desc);",
+
+  // Cache dos anúncios da Meta que aparecem nas vendas: nome, conjunto,
+  // campanha e a miniatura (copiada para o Blob, porque o link da Meta
+  // expira). Só leitura na Meta.
+  `
+create table if not exists meta_anuncios (
+  ad_id         text primary key,
+  nome          text,
+  conjunto_id   text,
+  conjunto      text,
+  campanha_id   text,
+  campanha      text,
+  conta_id      text,
+  previa        text,
+  miniatura_url text,
+  situacao      text not null default 'pendente',
+  erro          text,
+  atualizado_em timestamptz not null default now()
+);
+`,
+
   // Pessoas do painel além da senha mestra (ver lib/adminUsuarios.ts). Só o
   // scrypt da senha, nunca ela. `admin_convites_usados` queima cada link de
   // convite depois do primeiro uso.
