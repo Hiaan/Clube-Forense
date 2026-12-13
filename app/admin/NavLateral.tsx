@@ -5,9 +5,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 import Icone, { type NomeIcone } from "./graficos/Icone";
 import { sair } from "./acoes";
+import type { Novidades, Secao } from "../lib/novidadesPainel";
+
+/** Qual contagem de novidade cada item mostra (ver lib/novidadesPainel.ts). */
+const SECAO: Record<string, Secao> = {
+  "/admin/estados": "estados",
+  "/admin/posts": "blog",
+  "/admin/leads": "leads",
+  "/admin/vendas": "vendas",
+  "/admin/origem": "origem",
+};
+
+/** Marca a aba como vista agora, no cookie que o servidor lê para contar. */
+function marcarVisto(secao: Secao): void {
+  try {
+    const atual = document.cookie.split("; ").find((c) => c.startsWith("cf_admin_visto="));
+    const v = atual ? JSON.parse(decodeURIComponent(atual.split("=")[1])) : {};
+    v[secao] = Date.now();
+    document.cookie =
+      `cf_admin_visto=${encodeURIComponent(JSON.stringify(v))}; Path=/admin; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+  } catch {
+    /* sem cookie: segue contando os últimos 7 dias */
+  }
+}
 
 const ITENS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/admin", rotulo: "Dashboard", icone: "painel" },
@@ -26,8 +50,21 @@ const ITEM =
   "flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium transition";
 const APAGADO = "text-gray-400 hover:bg-white/5 hover:text-white";
 
-export default function NavLateral({ email }: { email: string | null }) {
+export default function NavLateral({
+  email,
+  novidades = {},
+}: {
+  email: string | null;
+  novidades?: Novidades;
+}) {
   const rota = usePathname();
+
+  // Abriu a aba: o que estava ali deixa de ser novidade. O Blog não entra —
+  // o número dele é a fila de revisão, que só some revisando.
+  useEffect(() => {
+    const href = Object.keys(SECAO).find((h) => rota.startsWith(h));
+    if (href && SECAO[href] !== "blog") marcarVisto(SECAO[href]);
+  }, [rota]);
 
   // "/admin" só é o item ativo na própria rota; "/admin/estados/MA" é Estados.
   const ativo = (href: string) =>
@@ -54,6 +91,19 @@ export default function NavLateral({ email }: { email: string | null }) {
           >
             <Icone nome={i.icone} />
             {i.rotulo}
+            {(() => {
+              const s = SECAO[i.href];
+              // Na aba aberta o número some: você já está vendo.
+              const n = s && !(ativo(i.href) && s !== "blog") ? (novidades[s] ?? 0) : 0;
+              return n > 0 ? (
+                <span
+                  className="ml-auto grid min-w-[1.4rem] place-items-center rounded-full bg-[#ffcd07] px-1.5 py-0.5 text-[11px] font-black text-gray-900"
+                  title={s === "blog" ? "Posts esperando revisão" : "Novidades desde a última vez que você abriu"}
+                >
+                  {n > 99 ? "99+" : n}
+                </span>
+              ) : null;
+            })()}
           </Link>
         ))}
       </nav>

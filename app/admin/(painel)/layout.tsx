@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 
 import NavLateral from "../NavLateral";
 import { NOME_COOKIE_ADMIN, sessaoAdminValida } from "../../lib/admin";
+import { COOKIE_VISTO, lerNovidades, lerVistos } from "../../lib/novidadesPainel";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +25,12 @@ export default async function LayoutPainel({
   const jar = await cookies();
   if (!sessaoAdminValida(jar.get(NOME_COOKIE_ADMIN)?.value)) redirect("/admin/login");
 
+  // Os números ao lado dos itens do menu (ver lib/novidadesPainel.ts).
+  const novidades = await lerNovidades(lerVistos(jar.get(COOKIE_VISTO)?.value));
+
   return (
     <div className="flex min-h-screen flex-col bg-[#f8f9fb] lg:flex-row">
-      <NavLateral email={process.env.ADMIN_EMAIL ?? null} />
+      <NavLateral email={process.env.ADMIN_EMAIL ?? null} novidades={novidades} />
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-8">{children}</main>
     </div>
   );
