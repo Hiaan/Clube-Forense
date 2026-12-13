@@ -18,6 +18,7 @@ const ITENS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/admin/leads", rotulo: "Leads", icone: "pessoas" },
   { href: "/admin/vendas", rotulo: "Vendas", icone: "dinheiro" },
   { href: "/admin/alunoclube", rotulo: "Black dos alunos", icone: "pessoas" },
+  { href: "/admin/equipe", rotulo: "Equipe", icone: "pessoas" },
 ];
 
 const ITEM =

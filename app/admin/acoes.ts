@@ -16,6 +16,12 @@ import {
   NOME_COOKIE_ADMIN,
   sessaoAdminValida,
 } from "../lib/admin";
+import {
+  aceitarConvite,
+  criarConvite,
+  definirAtivo,
+  usuarioValido,
+} from "../lib/adminUsuarios";
 import { apagarAprovado, salvarAprovado } from "../lib/aprovadosRepo";
 import { salvarEstado, salvarVarios, type EstadoCuradoria } from "../lib/estadosRepo";
 import { salvarImls, type Iml } from "../lib/imlsRepo";
@@ -78,7 +84,8 @@ export async function entrar(_anterior: Resultado | null, dados: FormData): Prom
   const email = String(dados.get("email") ?? "");
   const senha = String(dados.get("senha") ?? "");
 
-  if (!credenciaisValidas({ email, senha })) {
+  // A senha mestra primeiro; depois, quem entrou por convite.
+  if (!credenciaisValidas({ email, senha }) && !(await usuarioValido(email, senha))) {
     // Mensagem única para e-mail e senha: dizer qual errou entrega
     // ao atacante a informação de que um dos dois está certo.
     return { ok: false, mensagem: "E-mail ou senha incorretos." };
@@ -95,6 +102,65 @@ export async function entrar(_anterior: Resultado | null, dados: FormData): Prom
   });
 
   redirect("/admin");
+}
+
+/** Abre a sessão do painel no navegador de quem chamou. */
+async function abrirSessaoAdmin(): Promise<void> {
+  const sessao = criarSessaoAdmin();
+  const jar = await cookies();
+  jar.set(sessao.nome, sessao.valor, {
+    path: "/",
+    maxAge: sessao.maxAge,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+/** A página do convite: a pessoa escolhe a senha e já entra. */
+export async function aceitarConviteAcao(
+  _anterior: Resultado | null,
+  dados: FormData,
+): Promise<Resultado> {
+  const token = String(dados.get("token") ?? "");
+  const senha = String(dados.get("senha") ?? "");
+  const confirmar = String(dados.get("confirmar") ?? "");
+  if (senha !== confirmar) return { ok: false, mensagem: "As duas senhas não são iguais." };
+
+  const r = await aceitarConvite(token, senha);
+  if ("erro" in r) return { ok: false, mensagem: r.erro };
+
+  await abrirSessaoAdmin();
+  redirect("/admin");
+}
+
+export interface ResultadoConvite extends Resultado {
+  link?: string;
+}
+
+/** Gera o link de convite para um e-mail (só quem já está no painel). */
+export async function convidarAcao(
+  _anterior: ResultadoConvite | null,
+  dados: FormData,
+): Promise<ResultadoConvite> {
+  await exigirAdmin();
+  const email = String(dados.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, mensagem: "E-mail inválido." };
+  const token = criarConvite(email);
+  if (!token) {
+    return { ok: false, mensagem: "Convites desligados: falta ADMIN_CONVITE_SEGREDO na Vercel." };
+  }
+  return {
+    ok: true,
+    mensagem: `Convite criado para ${email}. Vale por 7 dias e serve uma vez só.`,
+    link: `https://mapa.clubeforense.com.br/admin/convite?t=${token}`,
+  };
+}
+
+export async function alternarUsuarioAcao(dados: FormData): Promise<void> {
+  await exigirAdmin();
+  await definirAtivo(String(dados.get("email") ?? ""), dados.get("ativo") === "1");
+  revalidatePath("/admin/equipe");
 }
 
 export async function sair(): Promise<void> {

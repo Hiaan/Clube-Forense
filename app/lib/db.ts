@@ -627,6 +627,26 @@ create table if not exists alunos_base (
 `,
   "create index if not exists alunos_base_cpf_idx on alunos_base (cpf_hash);",
 
+  // Pessoas do painel além da senha mestra (ver lib/adminUsuarios.ts). Só o
+  // scrypt da senha, nunca ela. `admin_convites_usados` queima cada link de
+  // convite depois do primeiro uso.
+  `
+create table if not exists admin_usuarios (
+  email         text primary key,
+  senha_hash    text not null,
+  ativo         boolean not null default true,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+`,
+  `
+create table if not exists admin_convites_usados (
+  nonce    text primary key,
+  email    text not null,
+  usado_em timestamptz not null default now()
+);
+`,
+
   // Cada post do Instagram do Clube que o robô já leu (ver
   // monitor/lib/instagram.ts). Guardado com o veredito porque a leitura passa
   // pela IA e custa dinheiro: um post que não é notícia (depoimento, aula,
