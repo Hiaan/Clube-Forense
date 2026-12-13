@@ -39,7 +39,7 @@ import {
 } from "../black/oferta";
 import { PROFESSORES } from "../black/professores";
 import { APROVADOS, ordenarMural } from "../monitor/lib/aprovados";
-import { coletar } from "../monitor/lib/coletor";
+import { coletarParaPagina } from "../monitor/lib/coletor";
 import { ESTADO_POR_UF } from "../monitor/lib/estados";
 import { type Nivel } from "../monitor/lib/tipos";
 import EventosDeVenda from "../components/EventosDeVenda";
@@ -159,7 +159,7 @@ export default async function PaginaPreparatorio({
   const comFaixa = black || Boolean(c);
   const faq = perguntasDoPreparatorio(c?.faq);
 
-  const relatorio = c ? null : await coletar();
+  const relatorio = c ? null : await coletarParaPagina();
   const concursos = EDITAIS_DA_BLACK.map((e) => {
     const estado = relatorio?.estados.find((x) => x.uf === e.uf) ?? null;
     return {

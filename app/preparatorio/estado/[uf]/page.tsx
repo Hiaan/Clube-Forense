@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { listarPublicados } from "../../../lib/postsRepo";
-import { coletar } from "../../../monitor/lib/coletor";
+import { coletarParaPagina } from "../../../monitor/lib/coletor";
 import { concursoDoEstado } from "../../concursoDoEstado";
 import { caminhoPreparatorio, estadoPreparatorio } from "../../estados";
 import PaginaPreparatorio from "../../PaginaPreparatorio";
@@ -49,7 +49,7 @@ export default async function PreparatorioEstadoPage({
   if (e.propria) permanentRedirect(caminhoPreparatorio(e.uf));
 
   const [relatorio, blog] = await Promise.all([
-    coletar(),
+    coletarParaPagina(),
     listarPublicados({ uf: e.uf, limite: 3 }).catch(() => ({ posts: [], total: 0 })),
   ]);
   const estado = relatorio.estados.find((x) => x.uf === e.uf) ?? null;

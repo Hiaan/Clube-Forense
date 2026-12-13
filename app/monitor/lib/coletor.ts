@@ -14,6 +14,7 @@
 //     direto ("legista", "medicina legal", IML) ou pelo guarda-chuva de
 //     carreira (polícia científica, perícia oficial etc.).
 
+import { unstable_cache } from "next/cache";
 import { obterCuradoria } from "./baseline";
 import {
   avaliarMencaoNaUf,
@@ -176,6 +177,9 @@ export interface OpcoesColeta {
 }
 
 /** Coleta e consolida o relatório completo. */
+/** Etiqueta do relatório guardado (ver coletarParaPagina). */
+export const TAG_MONITOR = "monitor";
+
 export async function coletar({ semCache = false }: OpcoesColeta = {}): Promise<Relatorio> {
   // Curadoria, Google Notícias, portais e o que o vigia guardou, em paralelo.
   const [curadoria, feeds, itensDosPortais, doVigia] = await Promise.all([
@@ -377,3 +381,21 @@ export async function coletar({ semCache = false }: OpcoesColeta = {}): Promise<
     versao: (({ commit, branch, ondeRoda }) => ({ commit, branch, ondeRoda }))(versaoAtual()),
   };
 }
+
+/**
+ * A coleta para as PÁGINAS PÚBLICAS: o mesmo relatório, guardado pronto.
+ *
+ * POR QUE EXISTE. Cada visita ao mapa, à escolha e aos preparatórios chamava
+ * `coletar()`, que lê dezenas de feeds, a planilha de curadoria e o banco.
+ * Os feeds tinham cache de uma hora, mas quando ele vencia quem estava
+ * clicando esperava a busca inteira — houve página levando 12 segundos.
+ * Guardado aqui, a visita lê o relatório pronto; depois de 10 minutos ele é
+ * refeito em segundo plano, e o robô de hora em hora (lib/passada.ts) marca
+ * como velho logo que coleta, para a notícia nova aparecer na visita seguinte.
+ *
+ * O painel continua chamando `coletar()` direto: lá se quer o dado na hora.
+ */
+export const coletarParaPagina = unstable_cache(() => coletar(), ["relatorio-monitor-v1"], {
+  revalidate: 600,
+  tags: [TAG_MONITOR],
+});

@@ -5,7 +5,7 @@
 // Toda ação que grava confere a sessão primeiro. Não basta a página checar: um
 // formulário pode ser enviado direto, sem passar por ela.
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -47,7 +47,7 @@ import {
 } from "../lib/postsRepo";
 import { interpretarGabarito, type EstiloProva, type MateriaProva } from "../lib/ranking";
 import { aSlug, categoriaPorSlug, orgaoDaUf } from "../blog/lib/taxonomia";
-import { coletar } from "../monitor/lib/coletor";
+import { coletar, TAG_MONITOR } from "../monitor/lib/coletor";
 import { importarBlogAntigo } from "../monitor/lib/blogAntigo";
 import { abrirPautas, categoriaDoNivel, type ResultadoPautas } from "../monitor/lib/pautas";
 import { extrairFatos, reescrever } from "../monitor/lib/reescrever";
@@ -316,6 +316,8 @@ export async function salvarEstadoAcao(
     // O site inteiro depende desta curadoria; sem isto a mudança só apareceria
     // quando o cache de 5 minutos vencesse.
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/admin");
     revalidatePath("/admin/estados");
     revalidatePath(`/admin/estados/${uf}`);
@@ -357,6 +359,8 @@ export async function salvarAprovadoAcao(
     });
 
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/admin/aprovados");
 
     return { ok: true, mensagem: `${nome} salvo.` };
@@ -390,6 +394,8 @@ export async function apagarAprovadoAcao(
     }
 
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/admin/aprovados");
 
     return { ok: true, mensagem: "Aprovado removido." };
@@ -461,6 +467,8 @@ export async function importarPlanilhaAcao(): Promise<Resultado> {
 
     const gravados = await salvarVarios(estados);
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/admin");
     revalidatePath("/admin/estados");
 
@@ -591,6 +599,8 @@ export async function salvarProvaAcao(
     const corrigidos = await recorrigirProva(id);
 
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/ranking");
     revalidatePath(`/ranking/${uf}`);
     revalidatePath("/admin/provas");
@@ -682,6 +692,8 @@ export async function apagarProvaAcao(
   }
 
   revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
   revalidatePath("/ranking");
   revalidatePath("/admin/provas");
   redirect("/admin/provas");
@@ -752,6 +764,8 @@ export async function coletarAgoraAcao(
     const pautas = await abrirPautas(relatorio);
 
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/monitor");
     revalidatePath("/blog");
     revalidatePath("/admin/posts");
@@ -876,6 +890,8 @@ export async function pesquisarAgoraAcao(): Promise<Resultado> {
     const pautas = await abrirPautas(relatorio);
 
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     revalidatePath("/blog");
     revalidatePath("/monitor");
     revalidatePath("/admin");
@@ -1210,6 +1226,8 @@ export async function postsEmMassaAcao(
     revalidatePath("/blog");
     revalidatePath("/admin/posts");
     revalidatePath("/");
+    // Edição do painel aparece na hora no mapa (relatório guardado).
+    revalidateTag(TAG_MONITOR, { expire: 0 });
     return { ok: true, mensagem };
   } catch (e) {
     return { ok: false, mensagem: e instanceof Error ? e.message : "Falha na ação em massa." };

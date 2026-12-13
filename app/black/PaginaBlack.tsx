@@ -59,7 +59,7 @@ import {
 import DadosEstruturados from "../components/DadosEstruturados";
 import { curso, grafo, perguntas, professores } from "../lib/schema";
 import { APROVADOS, ordenarMural } from "../monitor/lib/aprovados";
-import { coletar } from "../monitor/lib/coletor";
+import { coletarParaPagina } from "../monitor/lib/coletor";
 import { ESTADO_POR_UF } from "../monitor/lib/estados";
 import { type Nivel } from "../monitor/lib/tipos";
 
@@ -130,7 +130,7 @@ export default async function PaginaBlack({
   const aluno = modo === "aluno";
   // Se a virada anunciada ainda não chegou: troca as faixas e a barra.
   const virada = aluno && viradaPendente();
-  const relatorio = await coletar();
+  const relatorio = await coletarParaPagina();
 
   // QUEM ENTRA É A OFERTA QUE DIZ; EM QUE PÉ ESTÁ, É O MONITOR. A lista vem
   // de EDITAIS_DA_BLACK (ver o porquê em oferta.ts — foi assim que São Paulo

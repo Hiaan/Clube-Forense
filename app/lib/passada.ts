@@ -5,13 +5,13 @@
 // hora (/api/cron) e o aviso imediato do Monitor Legista da central
 // (/api/vigia com "atualizar": true), que não pode esperar o minuto 17.
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import { semearImls } from "./imlsRepo";
 import { corrigirPlanos, semearPlanos } from "./planoRepo";
 import { registrarColeta } from "./sistemaRepo";
 import { avisarNovidades } from "../monitor/lib/avisoDeNovidades";
-import { coletar } from "../monitor/lib/coletor";
+import { coletar, TAG_MONITOR } from "../monitor/lib/coletor";
 import { abrirPautas } from "../monitor/lib/pautas";
 
 export async function rodarPassada() {
@@ -65,6 +65,9 @@ export async function rodarPassada() {
       `recusadas=${JSON.stringify(pautas.motivos)}`,
   );
 
+  // O relatório guardado das páginas públicas fica velho: a próxima visita
+  // recebe o atual e dispara o novo em segundo plano.
+  revalidateTag(TAG_MONITOR, "max");
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/admin/posts");

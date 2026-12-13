@@ -8,7 +8,7 @@
 import { cookies } from "next/headers";
 
 import { NOME_COOKIE, sessaoValida } from "../../lib/sessao";
-import { coletar } from "../../monitor/lib/coletor";
+import { coletarParaPagina } from "../../monitor/lib/coletor";
 
 // Varia conforme o cookie, então não pode ser pré-renderizada uma vez só. As
 // buscas externas dentro de `coletar` mantêm cache próprio (1h para notícias,
@@ -16,7 +16,7 @@ import { coletar } from "../../monitor/lib/coletor";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const [relatorio, jar] = await Promise.all([coletar(), cookies()]);
+  const [relatorio, jar] = await Promise.all([coletarParaPagina(), cookies()]);
 
   if (sessaoValida(jar.get(NOME_COOKIE)?.value)) {
     return Response.json(relatorio, {

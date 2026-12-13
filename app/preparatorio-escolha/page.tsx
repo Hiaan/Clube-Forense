@@ -16,7 +16,7 @@ import DadosEstruturados from "../components/DadosEstruturados";
 import EventosDeVenda from "../components/EventosDeVenda";
 import { grafo } from "../lib/schema";
 import { TOTAL_APROVADOS } from "../monitor/lib/aprovados";
-import { coletar } from "../monitor/lib/coletor";
+import { coletarParaPagina } from "../monitor/lib/coletor";
 import { NIVEL_COR, NIVEL_LABEL, NIVEL_TINTA, type Nivel } from "../monitor/lib/tipos";
 import {
   ESTADOS_PREPARATORIO,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const QUENTES: Nivel[] = ["edital", "banca", "comissao", "autorizado"];
 
 export default async function PreparatorioEscolhaPage() {
-  const relatorio = await coletar();
+  const relatorio = await coletarParaPagina();
 
   const estados: EstadoNoMapa[] = ESTADOS_PREPARATORIO.map((e) => {
     const s = relatorio.estados.find((x) => x.uf === e.uf);

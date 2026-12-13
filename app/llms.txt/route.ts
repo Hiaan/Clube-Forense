@@ -28,7 +28,7 @@ import {
   FORA_DO_MURAL,
   TOTAL_APROVADOS,
 } from "../monitor/lib/aprovados";
-import { coletar } from "../monitor/lib/coletor";
+import { coletarParaPagina } from "../monitor/lib/coletor";
 import { ESTADO_POR_UF } from "../monitor/lib/estados";
 import { NIVEL_LABEL } from "../monitor/lib/tipos";
 import { EDITAL_AC } from "../preparatorio-ac/edital";
@@ -54,7 +54,7 @@ export async function GET() {
   const siglas = EDITAIS_DA_BLACK.map((e) => e.sigla);
 
   const [relatorio, blog] = await Promise.all([
-    coletar().catch(() => null),
+    coletarParaPagina().catch(() => null),
     listarPublicados({ limite: 15 }).catch(() => ({ posts: [], total: 0 })),
   ]);
 

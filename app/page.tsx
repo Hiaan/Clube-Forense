@@ -14,7 +14,7 @@ import { lerUltimaColeta } from "./lib/sistemaRepo";
 import { NOME_COOKIE, sessaoValida } from "./lib/sessao";
 import PainelMonitor from "./monitor/PainelMonitor";
 import { BANCAS_LISTA } from "./monitor/lib/bancas";
-import { coletar } from "./monitor/lib/coletor";
+import { coletarParaPagina } from "./monitor/lib/coletor";
 import { NIVEL_COR, NIVEL_LABEL, type Nivel } from "./monitor/lib/tipos";
 
 // A página varia conforme o visitante já se cadastrou ou não, então não pode
@@ -54,7 +54,7 @@ const ORDEM_RESUMO: Nivel[] = [
 
 export default async function MonitorPage() {
   const [relatorio, jar, aprovados, planos, imls, coleta, provas] = await Promise.all([
-    coletar(),
+    coletarParaPagina(),
     cookies(),
     obterAprovadosSite(),
     lerPlanos(),

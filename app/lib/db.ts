@@ -9,6 +9,8 @@
 // é um processo novo, então um pool de conexões tradicional não se sustenta
 // entre elas. Este conversa por HTTP e não deixa conexão pendurada.
 
+import { createHash } from "node:crypto";
+
 import { neon } from "@neondatabase/serverless";
 
 export type Sql = ReturnType<typeof neon>;
@@ -770,8 +772,29 @@ export async function garantirEsquema(): Promise<void> {
   preparando ??= (async () => {
     const s = sql();
     try {
+      // A IMPRESSÃO DO ESQUEMA EVITA REFAZER TUDO A CADA PROCESSO NOVO. Eram
+      // ~70 comandos em fila, cada um uma ida ao banco, pagos pela primeira
+      // visita de cada instância da Vercel — de 1 a 3 segundos de espera em
+      // clique que caía numa instância recém-criada. Agora é uma consulta só:
+      // se o banco já tem a impressão deste ESQUEMA, nada a fazer; se o
+      // código das tabelas mudou (ou a tabela `sistema` nem existe), roda tudo
+      // como antes e grava a impressão nova.
+      const impressao = createHash("sha256").update(ESQUEMA.join("\n")).digest("hex").slice(0, 16);
+      try {
+        const l = (await s.query("select valor from sistema where chave = 'esquema'")) as {
+          valor: string;
+        }[];
+        if (l[0]?.valor === impressao) return;
+      } catch {
+        /* primeira vez: a tabela sistema ainda não existe */
+      }
       // O driver HTTP não aceita várias instruções num comando só.
       for (const comando of ESQUEMA) await s.query(comando);
+      await s.query(
+        `insert into sistema (chave, valor) values ('esquema', $1)
+         on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()`,
+        [impressao],
+      );
     } catch (e) {
       // Se falhou, a próxima chamada tenta de novo: guardar a falha deixaria o
       // processo inteiro sem banco até ser reciclado.
