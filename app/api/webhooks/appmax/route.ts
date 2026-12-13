@@ -34,7 +34,14 @@ async function lerCorpo(req: Request): Promise<Record<string, unknown>> {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!chaveConfere(new URL(request.url).searchParams.get("chave"))) {
+  const url = new URL(request.url);
+  if (!chaveConfere(url.searchParams.get("chave"))) {
+    // Registrado para dar para ver no log se a Appmax chegou com a URL errada
+    // (sem a chave, ou com outra). A chave em si nunca vai para o log.
+    console.warn(
+      `appmax: aviso recusado — chave ${url.searchParams.has("chave") ? "diferente" : "ausente"} ` +
+        `(content-type: ${request.headers.get("content-type") ?? "-"})`,
+    );
     return Response.json({ ok: false }, { status: 401 });
   }
   let corpo: Record<string, unknown>;
@@ -43,6 +50,7 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return Response.json({ ok: false, erro: "corpo ilegível" }, { status: 400 });
   }
+  console.log(`appmax: aviso recebido (chaves: ${Object.keys(corpo).join(",").slice(0, 200)})`);
   const venda = lerAvisoAppmax(corpo);
   if (!venda) {
     console.error(`appmax: aviso sem id de pedido (chaves: ${Object.keys(corpo).join(",").slice(0, 200)})`);
@@ -57,6 +65,8 @@ export async function POST(request: Request): Promise<Response> {
 }
 
 // A Appmax às vezes testa a URL com GET antes de salvar.
-export function GET(): Response {
+export function GET(request: Request): Response {
+  const temChave = chaveConfere(new URL(request.url).searchParams.get("chave"));
+  console.log(`appmax: teste por GET (chave ${temChave ? "certa" : "errada ou ausente"})`);
   return Response.json({ ok: true });
 }
