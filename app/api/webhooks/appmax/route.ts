@@ -53,7 +53,9 @@ export async function POST(request: Request): Promise<Response> {
   console.log(`appmax: aviso recebido (chaves: ${Object.keys(corpo).join(",").slice(0, 200)})`);
   const venda = lerAvisoAppmax(corpo);
   if (!venda) {
-    console.error(`appmax: aviso sem id de pedido (chaves: ${Object.keys(corpo).join(",").slice(0, 200)})`);
+    console.log(
+      `appmax: aviso ignorado, não é de pedido (evento: ${String(corpo.event ?? corpo.evento ?? "-").slice(0, 60)})`,
+    );
     return Response.json({ ok: true, ignorado: true });
   }
   const gravou = await gravarVendaAppmax(venda, corpo);

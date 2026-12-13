@@ -694,6 +694,9 @@ create table if not exists vendas_appmax (
   atualizado_em timestamptz not null default now()
 );
 `,
+  // Limpeza: avisos de cliente (CustomerCreated…) gravados como venda antes de
+  // o filtro de eventos existir (teste de 13/12/2026).
+  "delete from vendas_appmax where evento ilike 'customer%';",
   "create index if not exists vendas_appmax_em_idx on vendas_appmax (coalesce(paga_em, criada_em) desc);",
 
   // Cache dos anúncios da Meta que aparecem nas vendas: nome, conjunto,

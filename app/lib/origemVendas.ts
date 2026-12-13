@@ -142,6 +142,12 @@ export function lerAvisoAppmax(corpo: Record<string, unknown>): VendaAppmax | nu
   if (!id) return null;
 
   const evento = limpa(corpo.event ?? corpo.evento ?? achar(corpo, ["event", "evento"]), 60);
+  // Só aviso de PEDIDO vira venda. A Appmax manda também eventos de cliente
+  // (CustomerCreated, CustomerInterested…), cujo id é do cliente e não de um
+  // pedido — gravados aqui, apareceriam como venda pendente.
+  if (evento && !/order|pedido|payment|pagament|refund|estorn|charge|boleto|pix|upsell/i.test(evento)) {
+    return null;
+  }
   const status = limpa(pedido.status ?? achar(corpo, ["status", "situacao"]), 60);
   const sinal = `${evento ?? ""} ${status ?? ""}`;
   const desfeita = /refund|estorn|reembols|chargeback|cancel|devolv/i.test(sinal);
