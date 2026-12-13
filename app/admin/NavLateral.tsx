@@ -106,6 +106,19 @@ export default function NavLateral({
             })()}
           </Link>
         ))}
+        {/* O painel de engajamento é um artefato do claude.ai: ele lê a
+            plataforma de alunos pelo conector Eagle, que só existe lá. Abre
+            em outra aba, com a conta que tem o conector. */}
+        <a
+          href="https://claude.ai/artifact/JEoaFFF6oXuy6e9a6qvtPJ"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${ITEM} ${APAGADO}`}
+        >
+          <Icone nome="pessoas" />
+          Engajamento dos alunos
+          <span className="ml-auto text-[10px] text-gray-500">↗</span>
+        </a>
       </nav>
 
       <div className="mt-auto border-t border-white/10 p-3">
