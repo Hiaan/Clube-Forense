@@ -246,8 +246,16 @@ export default async function OrigemPage({
                     )}
                   </div>
                   <p className="mt-1">
-                    <b>{v.clienteNome ?? "sem nome"}</b>{" "}
-                    <span className="text-gray-500">{v.clienteEmail ?? ""}</span>
+                    <Link href={`/admin/origem/${encodeURIComponent(v.id)}`} className="hover:underline">
+                      <b>{v.clienteNome ?? "sem nome"}</b>{" "}
+                      <span className="text-gray-500">{v.clienteEmail ?? ""}</span>
+                    </Link>
+                    <Link
+                      href={`/admin/origem/${encodeURIComponent(v.id)}`}
+                      className="ml-2 whitespace-nowrap text-xs font-bold text-[#8a6500] hover:underline"
+                    >
+                      Ver o anúncio que converteu →
+                    </Link>
                   </p>
                   <p className="text-gray-700">
                     {v.produto ?? (v.kit ? `kit ${v.kit}` : "produto não informado")} ·{" "}

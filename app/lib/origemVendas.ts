@@ -320,8 +320,16 @@ export async function vendasComOrigem(de: string, ate: string): Promise<VendaCom
         order by coalesce(paga_em, criada_em) desc limit 500`,
       [de, ate],
     )) as Record<string, unknown>[];
-    const vendas = linhas.map(daLinhaVenda);
+    return await completarOrigem(linhas.map(daLinhaVenda));
+  } catch (e) {
+    console.error("Falha ao montar a origem das vendas:", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
 
+/** Liga cada venda ao clique e ao anúncio (o coração da tela de origem). */
+async function completarOrigem(vendas: VendaAppmax[]): Promise<VendaComOrigem[]> {
+  {
     const trks = vendas.map((v) => v.trk).filter(Boolean) as string[];
     const exatos = new Map<string, Record<string, unknown>>();
     if (trks.length) {
@@ -429,9 +437,57 @@ export async function vendasComOrigem(de: string, ate: string): Promise<VendaCom
       }
     }
     return saida;
+  }
+}
+
+/** Uma venda, para a página de detalhe do comprador. */
+export async function vendaComOrigem(id: string): Promise<VendaComOrigem | null> {
+  if (!bancoConfigurado()) return null;
+  try {
+    await garantirEsquema();
+    const l = (await sql().query("select * from vendas_appmax where id = $1", [id])) as Record<string, unknown>[];
+    if (!l[0]) return null;
+    return (await completarOrigem([daLinhaVenda(l[0])]))[0] ?? null;
   } catch (e) {
-    console.error("Falha ao montar a origem das vendas:", e instanceof Error ? e.message : e);
+    console.error("Falha ao ler a venda:", e instanceof Error ? e.message : e);
     return null;
+  }
+}
+
+export interface Comprador {
+  /** As outras compras do mesmo e-mail (mais nova primeiro). */
+  outras: VendaAppmax[];
+  /** O cadastro no mapa, quando o mesmo e-mail se cadastrou lá. */
+  lead: { nome: string; celular: string | null; ufInteresse: string | null; criadoEm: string | null; vezes: number } | null;
+}
+
+/** O que mais se sabe do comprador, pelo e-mail. */
+export async function comprador(email: string | null, exceto: string): Promise<Comprador> {
+  if (!email || !bancoConfigurado()) return { outras: [], lead: null };
+  try {
+    await garantirEsquema();
+    const [outras, leads] = await Promise.all([
+      sql().query(
+        "select * from vendas_appmax where lower(cliente_email) = lower($1) and id <> $2 order by coalesce(paga_em, criada_em) desc limit 20",
+        [email, exceto],
+      ) as Promise<Record<string, unknown>[]>,
+      sql().query("select * from leads where lower(email) = lower($1)", [email]) as Promise<Record<string, unknown>[]>,
+    ]);
+    const l = leads[0];
+    return {
+      outras: outras.map(daLinhaVenda),
+      lead: l
+        ? {
+            nome: String(l.nome ?? ""),
+            celular: (l.celular as string) ?? null,
+            ufInteresse: (l.uf_interesse as string) ?? null,
+            criadoEm: l.criado_em ? new Date(String(l.criado_em)).toISOString() : null,
+            vezes: Number(l.vezes ?? 1),
+          }
+        : null,
+    };
+  } catch {
+    return { outras: [], lead: null };
   }
 }
 
