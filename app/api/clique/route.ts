@@ -64,6 +64,7 @@ export async function POST(request: Request): Promise<Response> {
         )
       : null,
     fbclid: d.fbclid === true,
+    gclid: d.gclid === true,
     teste: d.teste === true,
   };
   await gravarClique(clique);

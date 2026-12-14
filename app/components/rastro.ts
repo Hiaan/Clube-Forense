@@ -44,17 +44,28 @@ export function guardarOrigem(): void {
     if (v) utm[k] = v.slice(0, 120);
   }
   const fbclid = p.has("fbclid");
+  // Marcação automática do Google Ads: gclid (web) ou gbraid/wbraid (iOS).
+  const gclid = p.has("gclid") || p.has("gbraid") || p.has("wbraid");
 
-  const atual = ler<{ utm: Utm; entrada: string; referencia: string; fbclid: boolean }>(sessao, "cf_origem");
+  const atual = ler<{ utm: Utm; entrada: string; referencia: string; fbclid: boolean; gclid?: boolean }>(
+    sessao,
+    "cf_origem",
+  );
   if (!atual) {
     gravar(sessao, "cf_origem", {
       utm,
       entrada: semParametros(window.location.href),
       referencia: document.referrer ? semParametros(document.referrer) : "",
       fbclid,
+      gclid,
     });
-  } else if (utm.utm_source) {
-    gravar(sessao, "cf_origem", { ...atual, utm, fbclid: atual.fbclid || fbclid });
+  } else if (utm.utm_source || fbclid || gclid) {
+    gravar(sessao, "cf_origem", {
+      ...atual,
+      utm: utm.utm_source ? utm : atual.utm,
+      fbclid: atual.fbclid || fbclid,
+      gclid: Boolean(atual.gclid) || gclid,
+    });
   }
 
   if (utm.utm_source) {
@@ -78,7 +89,7 @@ function novoCid(): string {
  */
 export function marcarCliqueDeCompra(link: HTMLAnchorElement, valor: number | null): void {
   try {
-    const sessao = ler<{ utm: Utm; entrada: string; referencia: string; fbclid: boolean }>(
+    const sessao = ler<{ utm: Utm; entrada: string; referencia: string; fbclid: boolean; gclid?: boolean }>(
       window.sessionStorage,
       "cf_origem",
     );
@@ -110,6 +121,7 @@ export function marcarCliqueDeCompra(link: HTMLAnchorElement, valor: number | nu
         ? { ...Object.fromEntries(CHAVES.filter((k) => primeira[k]).map((k) => [k, primeira[k]])), em: new Date(primeira.em).toISOString() }
         : null,
       fbclid: Boolean(sessao?.fbclid),
+      gclid: Boolean(sessao?.gclid),
       teste: new URLSearchParams(window.location.search).get("cf_teste") === "1",
     });
     const blob = new Blob([corpo], { type: "application/json" });

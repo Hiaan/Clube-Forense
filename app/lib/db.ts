@@ -668,6 +668,8 @@ create table if not exists checkout_cliques (
 );
 `,
   "create index if not exists checkout_cliques_em_idx on checkout_cliques (criado_em desc);",
+  // Veio de clique no Google Ads (gclid/gbraid/wbraid), só sim/não.
+  "alter table checkout_cliques add column if not exists gclid boolean not null default false;",
 
   // Uma venda avisada pela Appmax (webhook). A chave é o id do pedido lá: o
   // mesmo pedido chega várias vezes (criado, aprovado, estornado) e cai na

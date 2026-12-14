@@ -30,6 +30,10 @@ import { blobConfigurado } from "./blob";
 import { bancoConfigurado, garantirEsquema, sql } from "./db";
 
 /** Parâmetros de URL para colar em cada anúncio da Meta. */
+/** Sufixo do URL final para a conta do Google Ads (vale para todas as campanhas). */
+export const PARAMETROS_GOOGLE =
+  "utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={creative}&utm_term={keyword}";
+
 export const PARAMETROS_META =
   "utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_content={{ad.id}}&utm_term={{adset.id}}";
 
@@ -54,6 +58,7 @@ export interface Clique {
   referencia: string | null;
   primeira: Record<string, string> | null;
   fbclid: boolean;
+  gclid: boolean;
   teste: boolean;
 }
 
@@ -69,13 +74,14 @@ export async function gravarClique(c: Clique): Promise<boolean> {
     await garantirEsquema();
     await sql().query(
       `insert into checkout_cliques (cid, pagina, kit, valor, utm_source, utm_medium, utm_campaign,
-         utm_content, utm_term, entrada, referencia, primeira, fbclid, teste)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) on conflict (cid) do nothing`,
+         utm_content, utm_term, entrada, referencia, primeira, fbclid, teste, gclid)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) on conflict (cid) do nothing`,
       [
         c.cid, c.pagina, c.kit, c.valor,
         c.utm.utm_source ?? null, c.utm.utm_medium ?? null, c.utm.utm_campaign ?? null,
         c.utm.utm_content ?? null, c.utm.utm_term ?? null,
         c.entrada, c.referencia, c.primeira ? JSON.stringify(c.primeira) : null, c.fbclid, c.teste,
+        c.gclid,
       ],
     );
     return true;
@@ -265,6 +271,9 @@ export interface Origem {
   referencia: string | null;
   primeira: Record<string, string> | null;
   fbclid: boolean;
+  gclid: boolean;
+  /** "google" (Google Ads), "meta" (Facebook/Instagram) ou null. */
+  plataforma: "google" | "meta" | null;
   anuncio: Anuncio | null;
 }
 
@@ -349,7 +358,6 @@ export async function vendasComOrigem(de: string, ate: string): Promise<VendaCom
       const pega = (campo: (typeof UTM)[number]) =>
         v.utm[campo] ?? (k ? ((k[campo] as string) ?? null) : null);
       const conteudo = pega("utm_content");
-      if (conteudo && ID_ANUNCIO.test(conteudo)) ids.add(conteudo);
       const origem: Origem = {
         tem: false,
         ligacao,
@@ -364,14 +372,36 @@ export async function vendasComOrigem(de: string, ate: string): Promise<VendaCom
         referencia: (k?.referencia as string) ?? null,
         primeira: (k?.primeira as Record<string, string>) ?? null,
         fbclid: Boolean(k?.fbclid),
+        gclid: Boolean(k?.gclid),
+        plataforma: null,
         anuncio: null,
       };
+      // Sem UTM, o código de clique ainda diz de onde veio: a marcação
+      // automática do Google (gclid) e o fbclid da Meta.
+      if (!origem.fonte && origem.gclid) {
+        origem.fonte = "google";
+        origem.meio = "cpc (marcação automática)";
+      } else if (!origem.fonte && origem.fbclid) {
+        origem.fonte = "facebook";
+        origem.meio = "paid_social (fbclid)";
+      }
+      const fonteMin = (origem.fonte ?? "").toLowerCase();
+      origem.plataforma =
+        origem.gclid || (/google|adwords/.test(fonteMin) && /cpc|ppc|paid|search|display|pmax/.test((origem.meio ?? "").toLowerCase()))
+          ? "google"
+          : origem.fbclid || /facebook|instagram|fb|ig|meta/.test(fonteMin)
+            ? "meta"
+            : null;
       origem.tem = Boolean(
         origem.fonte || origem.meio || origem.campanha || origem.conteudo || origem.entrada || origem.referencia,
       );
       saida.push({ ...v, origem });
     }
 
+    for (const v of saida) {
+      const c = v.origem.conteudo;
+      if (v.origem.plataforma !== "google" && c && ID_ANUNCIO.test(c)) ids.add(c);
+    }
     if (ids.size) {
       const r = (await sql().query("select * from meta_anuncios where ad_id = any($1::text[])", [
         [...ids],
@@ -379,7 +409,7 @@ export async function vendasComOrigem(de: string, ate: string): Promise<VendaCom
       const cache = new Map(r.map((a) => [String(a.ad_id), a]));
       for (const v of saida) {
         const id = v.origem.conteudo;
-        if (!id || !ID_ANUNCIO.test(id)) continue;
+        if (!id || !ID_ANUNCIO.test(id) || v.origem.plataforma === "google") continue;
         const a = cache.get(id);
         const termo = v.origem.termo;
         const camp = v.origem.campanha;
@@ -442,12 +472,14 @@ export async function atualizarAnuncios(): Promise<{ token: boolean; buscados: n
     `select distinct v.utm->>'utm_content' as id from vendas_appmax v
        left join meta_anuncios m on m.ad_id = v.utm->>'utm_content'
       where v.utm->>'utm_content' ~ '^[0-9]{10,20}$'
+        and coalesce(v.utm->>'utm_source', '') !~* 'google|adwords'
         and (m.ad_id is null or (m.situacao <> 'ok' and m.atualizado_em < now() - interval '1 hour')
              or m.atualizado_em < now() - interval '7 days')
      union
      select distinct c.utm_content from checkout_cliques c
        left join meta_anuncios m on m.ad_id = c.utm_content
       where c.utm_content ~ '^[0-9]{10,20}$' and c.criado_em > now() - interval '60 days'
+        and not c.gclid and coalesce(c.utm_source, '') !~* 'google|adwords'
         and (m.ad_id is null or (m.situacao <> 'ok' and m.atualizado_em < now() - interval '1 hour')
              or m.atualizado_em < now() - interval '7 days')
      limit 15`,

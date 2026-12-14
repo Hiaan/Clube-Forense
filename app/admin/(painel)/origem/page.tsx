@@ -11,6 +11,7 @@ import { Cartao, Numero } from "../../graficos/Cartao";
 import {
   atualizarAnuncios,
   contarCliques,
+  PARAMETROS_GOOGLE,
   PARAMETROS_META,
   vendasComOrigem,
   type VendaComOrigem,
@@ -40,6 +41,14 @@ const rotOrigem = (v: VendaComOrigem) =>
   v.origem.fonte || v.origem.meio
     ? `${v.origem.fonte ?? "sem fonte"} / ${v.origem.meio ?? "sem meio"}`
     : "sem origem";
+const rotPlataforma = (v: VendaComOrigem) =>
+  v.origem.plataforma === "google"
+    ? "Google Ads"
+    : v.origem.plataforma === "meta"
+      ? "Meta (Facebook/Instagram)"
+      : v.origem.tem
+        ? "Outras origens"
+        : "sem origem";
 const rotCampanha = (v: VendaComOrigem) =>
   v.origem.anuncio?.campanha ?? v.origem.campanha ?? "sem campanha";
 const rotAnuncio = (v: VendaComOrigem) =>
@@ -65,7 +74,12 @@ export default async function OrigemPage({
   const p = await searchParams;
   const de = dataOk(p.de) ?? diasAtras(29);
   const ate = dataOk(p.ate) ?? hojeBr();
-  const filtro = { origem: p.origem ?? "", campanha: p.campanha ?? "", anuncio: p.anuncio ?? "" };
+  const filtro = {
+    plataforma: p.plataforma ?? "",
+    origem: p.origem ?? "",
+    campanha: p.campanha ?? "",
+    anuncio: p.anuncio ?? "",
+  };
 
   // Nomes e miniaturas dos anúncios: busca na Meta depois de responder; aparece
   // ao recarregar.
@@ -76,6 +90,7 @@ export default async function OrigemPage({
   const filtra = (l: VendaComOrigem[]) =>
     l.filter(
       (v) =>
+        (!filtro.plataforma || rotPlataforma(v) === filtro.plataforma) &&
         (!filtro.origem || rotOrigem(v) === filtro.origem) &&
         (!filtro.campanha || rotCampanha(v) === filtro.campanha) &&
         (!filtro.anuncio || rotAnuncio(v) === filtro.anuncio),
@@ -149,6 +164,7 @@ export default async function OrigemPage({
         </label>
         {(
           [
+            ["plataforma", "Plataforma", rotPlataforma],
             ["origem", "Origem (fonte / meio)", rotOrigem],
             ["campanha", "Campanha", rotCampanha],
             ["anuncio", "Anúncio", rotAnuncio],
@@ -193,7 +209,8 @@ export default async function OrigemPage({
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Cartao titulo="Por plataforma">{tabela("Plataforma", rotPlataforma, "plataforma")}</Cartao>
         <Cartao titulo="Por origem">{tabela("Origem", rotOrigem, "origem")}</Cartao>
         <Cartao titulo="Por campanha">{tabela("Campanha", rotCampanha, "campanha")}</Cartao>
         <Cartao titulo="Por anúncio">{tabela("Anúncio", rotAnuncio, "anuncio")}</Cartao>
@@ -221,6 +238,12 @@ export default async function OrigemPage({
                       {v.paga ? "paga" : v.desfeita ? "desfeita" : (v.status ?? "pendente")}
                     </span>
                     <span>pedido {v.id}</span>
+                    {o.plataforma === "google" && (
+                      <span className="rounded bg-blue-100 px-2 py-0.5 text-blue-800">Google Ads</span>
+                    )}
+                    {o.plataforma === "meta" && (
+                      <span className="rounded bg-indigo-100 px-2 py-0.5 text-indigo-800">Meta</span>
+                    )}
                   </div>
                   <p className="mt-1">
                     <b>{v.clienteNome ?? "sem nome"}</b>{" "}
@@ -260,6 +283,7 @@ export default async function OrigemPage({
                                 ? `primeira visita: ${[o.primeira.utm_source, o.primeira.utm_medium].filter(Boolean).join(" / ")}${o.primeira.utm_campaign ? ` · ${o.primeira.utm_campaign}` : ""}`
                                 : "",
                               o.fbclid ? "veio de clique no Facebook/Instagram" : "",
+                              o.gclid ? "veio de clique no Google Ads (marcação automática)" : "",
                             ]
                               .filter(Boolean)
                               .join(" · ")
@@ -269,6 +293,24 @@ export default async function OrigemPage({
                       "sem origem"
                     )}
                   </p>
+                  {o.plataforma === "google" && (o.campanha || o.conteudo || o.termo) && (
+                    <div className="mt-2 rounded-lg border border-blue-100 bg-white p-2 text-[13px]">
+                      <b>Google Ads</b>
+                      <p className="text-gray-500">
+                        Campanha: {o.campanha ?? "não informada"} · Anúncio: {o.conteudo ?? "não informado"}
+                        {o.termo ? ` · Palavra-chave: ${o.termo}` : ""}
+                      </p>
+                      <a
+                        href="https://ads.google.com/aw/campaigns"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-blue-700 hover:underline"
+                      >
+                        Abrir o Google Ads
+                      </a>
+                      <span className="text-gray-400"> · os números são os IDs do próprio Google Ads</span>
+                    </div>
+                  )}
                   {a && (
                     <div className="mt-2 flex gap-3 rounded-lg border border-gray-200 bg-white p-2">
                       {a.miniatura ? (
@@ -313,7 +355,19 @@ export default async function OrigemPage({
       </Cartao>
 
       <Cartao
-        titulo="Parâmetros de URL dos anúncios"
+        titulo="Google Ads: sufixo do URL final"
+        descricao="Cole uma vez, no nível da conta: Configurações da conta > Opções de URL de rastreamento > Sufixo do URL final. Vale para todas as campanhas. Deixe a marcação automática ligada."
+      >
+        <CopiarTexto texto={PARAMETROS_GOOGLE} />
+        <p className="mt-3 text-xs text-gray-500">
+          As vendas do Google aparecem com a plataforma &quot;Google Ads&quot;; campanha e anúncio
+          aparecem como os IDs do Google Ads. Mesmo sem o sufixo, o clique com marcação automática
+          (gclid) já é reconhecido como Google Ads.
+        </p>
+      </Cartao>
+
+      <Cartao
+        titulo="Meta: parâmetros de URL dos anúncios"
         descricao="Cole em cada anúncio da Meta, no campo Parâmetros de URL. É isso que faz o anúncio aparecer aqui com nome e miniatura."
       >
         <CopiarTexto texto={PARAMETROS_META} />
