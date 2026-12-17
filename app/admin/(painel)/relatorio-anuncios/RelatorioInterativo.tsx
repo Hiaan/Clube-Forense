@@ -21,6 +21,8 @@ export interface Anuncio {
   compras: number | null;
   cpa: number | null;
   img?: string;
+  /** Onde o vídeo do anúncio abre (buscado na Meta; ver lib/linksAnuncios.ts). */
+  link?: { ver: string; gerenciador: string; biblioteca: string | null };
 }
 
 export interface Mes {
@@ -302,11 +304,60 @@ function Kpi({
 
 function Miniatura({ a, grande }: { a: Anuncio; grande?: boolean }) {
   const cls = grande ? "h-36 w-24" : "h-24 w-16";
-  return a.img ? (
+  const imagem = a.img ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={a.img} alt={`Anúncio ${a.nome}`} loading="lazy" className={`${cls} shrink-0 rounded-xl bg-black/80 object-contain`} />
   ) : (
-    <span className={`${cls} shrink-0 rounded-xl bg-[var(--soft)]`} />
+    <span className={`${cls} block shrink-0 rounded-xl bg-[var(--soft)]`} />
+  );
+  if (!a.link) return imagem;
+  // Com o link: clicar na miniatura abre o vídeo do anúncio numa aba nova.
+  return (
+    <a
+      href={a.link.ver}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Abrir o vídeo de “${a.nome}”`}
+      className="group relative shrink-0"
+    >
+      {imagem}
+      <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-black/0 transition group-hover:bg-black/40">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--ac)] text-black opacity-90 shadow transition group-hover:scale-110 group-hover:opacity-100">
+          ▶
+        </span>
+      </span>
+    </a>
+  );
+}
+
+/** Nome do anúncio com o link do vídeo, e os atalhos para o Gerenciador e a Biblioteca. */
+function NomeAnuncio({ a, classe }: { a: Anuncio; classe: string }) {
+  if (!a.link) {
+    return (
+      <p className={classe} title={a.nome}>
+        {a.nome}
+      </p>
+    );
+  }
+  return (
+    <>
+      <a href={a.link.ver} target="_blank" rel="noopener noreferrer" className={`${classe} block hover:underline`} title={`Abrir o vídeo de “${a.nome}”`}>
+        {a.nome}
+      </a>
+      <p className="text-[11px] print:hidden">
+        <a href={a.link.gerenciador} target="_blank" rel="noopener noreferrer" className="text-[var(--muted)] hover:text-[var(--ac)]">
+          Gerenciador
+        </a>
+        {a.link.biblioteca && (
+          <>
+            {" · "}
+            <a href={a.link.biblioteca} target="_blank" rel="noopener noreferrer" className="text-[var(--muted)] hover:text-[var(--ac)]">
+              Biblioteca
+            </a>
+          </>
+        )}
+      </p>
+    </>
   );
 }
 
@@ -928,9 +979,7 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
               <span className="absolute -left-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[var(--ac)] text-xs font-bold text-black shadow">{i + 1}</span>
               <Miniatura a={a} grande />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-[var(--ink)]" title={a.nome}>
-                  {a.nome}
-                </p>
+                <NomeAnuncio a={a} classe="truncate font-semibold text-[var(--ink)]" />
                 <p className="text-xs text-[var(--muted)]">{m.nome}</p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-xs tabular-nums">
                   <dt className="text-[var(--muted)]">Compras</dt>
@@ -1278,9 +1327,7 @@ function LinhaAnuncio({ a, posicao, realce }: { a: Anuncio; posicao: number; rea
       </span>
       <Miniatura a={a} />
       <div className="min-w-0 flex-1 text-xs">
-        <p className="truncate text-sm font-semibold text-[var(--ink)]" title={a.nome}>
-          {a.nome}
-        </p>
+        <NomeAnuncio a={a} classe="truncate text-sm font-semibold text-[var(--ink)]" />
         <p className="mt-1 tabular-nums text-[var(--muted)]">
           {BRL0.format(a.gasto)} · {a.compras ?? 0} compras{a.cpa ? ` · ${BRL0.format(a.cpa)}/compra` : ""}
         </p>
