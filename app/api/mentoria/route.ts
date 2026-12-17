@@ -1,5 +1,4 @@
-// Inscrição na lista de espera da mentoria (formulário de /mentoria-xx,
-// /obrigado-xx e do blog).
+// Inscrição na lista de espera da mentoria (formulário de /listamentoria).
 
 import { inscreverNaMentoria } from "../../lib/mentoriaRepo";
 import { estadoPreparatorio } from "../../preparatorio/estados";
@@ -28,7 +27,7 @@ export async function POST(request: Request): Promise<Response> {
   if (celular.length < 10 || celular.length > 13) {
     return Response.json({ ok: false, mensagem: "WhatsApp inválido. Use DDD + número." }, { status: 400 });
   }
-  const origem = ["obrigado", "blog", "pagina"].includes(String(d.origem)) ? String(d.origem) : "pagina";
+  const origem = ["blog", "pagina"].includes(String(d.origem)) ? String(d.origem) : "pagina";
   const utmBruta = (d.utm ?? {}) as Record<string, unknown>;
   const utm = Object.fromEntries(
     Object.entries(utmBruta)
@@ -40,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
     nome,
     email,
     celular,
-    comprou: origem === "obrigado" || d.comprou === true,
+    comprou: d.comprou === true,
     origem,
     utm: Object.keys(utm).length ? utm : null,
   });

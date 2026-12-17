@@ -16,25 +16,26 @@ function utmDaSessao(): Record<string, string> {
   }
 }
 
-export default function FormMentoria({
-  uf,
-  nomeMentoria,
-  origem,
-}: {
+export interface OpcaoEstado {
   uf: string;
-  /** "Mentoria Tocantins" — vai para o pixel e para a mensagem final. */
-  nomeMentoria: string;
-  origem: "obrigado" | "blog" | "pagina";
-}) {
+  nome: string;
+}
+
+export default function FormMentoria({ ufInicial, opcoes }: { ufInicial: string; opcoes: OpcaoEstado[] }) {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [feito, setFeito] = useState(false);
+  const [feito, setFeito] = useState<string | null>(null);
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErro(null);
     setEnviando(true);
     const f = new FormData(e.currentTarget);
+    const uf = String(f.get("uf") ?? "");
+    const nomeMentoria =
+      uf === "BR" ? "Mentoria Clube Forense" : `Mentoria ${opcoes.find((o) => o.uf === uf)?.nome ?? uf}`;
+    // Quem chegou por um post do blog (?uf=) conta como "blog" na origem.
+    const origem = ufInicial ? "blog" : "pagina";
     try {
       const r = await fetch("/api/mentoria", {
         method: "POST",
@@ -54,7 +55,7 @@ export default function FormMentoria({
         return;
       }
       rastrear("Lead", { content_name: nomeMentoria, content_category: "mentoria" });
-      setFeito(true);
+      setFeito(nomeMentoria);
     } catch {
       setErro("Sem conexão. Verifique sua internet e tente de novo.");
     } finally {
@@ -67,8 +68,8 @@ export default function FormMentoria({
       <div className="rounded-2xl border border-[#ffcd07]/40 bg-[#ffcd07]/10 p-6 text-center">
         <p className="text-2xl font-black text-white">Você está na lista! ✅</p>
         <p className="mt-2 text-white/70">
-          Assim que as vagas da {nomeMentoria} abrirem, você fica sabendo primeiro, pelo WhatsApp e
-          pelo e-mail.
+          Assim que as vagas da {feito} abrirem, você fica sabendo primeiro, pelo WhatsApp e pelo
+          e-mail.
         </p>
       </div>
     );
@@ -78,6 +79,16 @@ export default function FormMentoria({
     "w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3.5 text-base text-white placeholder:text-white/40 outline-none focus:border-[#ffcd07]";
   return (
     <form onSubmit={enviar} className="space-y-3">
+      <select name="uf" defaultValue={ufInicial} required className={`${campo} appearance-none`} aria-label="Seu concurso">
+        <option value="" disabled>
+          Para qual concurso?
+        </option>
+        {opcoes.map((o) => (
+          <option key={o.uf} value={o.uf} className="text-gray-900">
+            {o.nome}
+          </option>
+        ))}
+      </select>
       <input className={campo} name="nome" placeholder="Seu nome completo" autoComplete="name" required minLength={2} />
       <input className={campo} name="email" type="email" placeholder="Seu melhor e-mail" autoComplete="email" required />
       <input

@@ -65,8 +65,8 @@ Garanta já o seu lugar no **preparatório da PC-TO**: material pré e pós-edit
 
 **[Quero o preparatório da PC-TO](/preparatorio-to)**
 
-## Mentoria Tocantins
+## Você tem interesse na mentoria?
 
-Para quem quer ser acompanhado de perto até a prova: encontros semanais e ao vivo com os professores, todo o edital na ordem do que mais cai e estratégia para a discursiva. As vagas são limitadas — entre na lista de espera e seja avisado primeiro quando abrir.
+Para quem quer ser acompanhado de perto até a prova: encontros semanais e ao vivo com os professores, todo o edital na ordem do que mais cai e estratégia para a discursiva. As vagas são limitadas — entre na lista de espera da Mentoria Tocantins e seja avisado primeiro quando abrir.
 
-**[Entrar na lista de espera da Mentoria Tocantins](/mentoria-to)**
+**[Entrar na lista de espera da mentoria](/listamentoria?uf=to)**

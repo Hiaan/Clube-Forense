@@ -72,14 +72,14 @@ export default async function PainelLeads() {
         </div>
       )}
 
-      {/* LISTA DE ESPERA DA MENTORIA (/mentoria-xx e /obrigado-xx). Em cima,
+      {/* LISTA DE ESPERA DA MENTORIA (/listamentoria). Em cima,
           porque é o lead mais quente: quem pediu para entrar. */}
       <section className="mb-8">
         <h2 className="text-lg font-bold text-gray-900">Lista de espera da mentoria</h2>
         <p className="mt-1 text-sm text-gray-500">
           {mentoria?.length
-            ? `${mentoria.length} inscrição(ões). "Comprou" = veio da página de obrigado do preparatório.`
-            : "Ninguém entrou na lista ainda. Páginas: /mentoria-to (aberta) e /obrigado-to (depois da compra), uma por estado."}
+            ? `${mentoria.length} inscrição(ões) em mapa.clubeforense.com.br/listamentoria.`
+            : "Ninguém entrou na lista ainda. Página: mapa.clubeforense.com.br/listamentoria (no blog, com ?uf=to para já marcar o estado)."}
         </p>
         {mentoria && mentoria.length > 0 && (
           <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-200 bg-white">
@@ -90,7 +90,6 @@ export default async function PainelLeads() {
                   <th className="px-4 py-3 font-semibold">Nome</th>
                   <th className="px-4 py-3 font-semibold">E-mail</th>
                   <th className="px-4 py-3 font-semibold">WhatsApp</th>
-                  <th className="px-4 py-3 font-semibold">Comprou</th>
                   <th className="px-4 py-3 font-semibold">Origem</th>
                   <th className="px-4 py-3 font-semibold">Quando</th>
                 </tr>
@@ -110,7 +109,6 @@ export default async function PainelLeads() {
                         "—"
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{m.comprou ? "sim" : "—"}</td>
                     <td className="px-4 py-3 text-gray-600">{m.origem}{m.utm?.utm_source ? ` · ${m.utm.utm_source}` : ""}</td>
                     <td className="px-4 py-3 text-gray-600">{quando(m.criadoEm)}</td>
                   </tr>

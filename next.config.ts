@@ -10,10 +10,6 @@ const nextConfig: NextConfig = {
         source: "/preparatorio-:uf([a-z]{2})",
         destination: "/preparatorio/estado/:uf",
       },
-      // Lista de espera da mentoria e página de obrigado da compra, por estado
-      // (/mentoria-to, /obrigado-to). "br" é o preparatório geral.
-      { source: "/mentoria-:uf([a-z]{2})", destination: "/mentoria/:uf" },
-      { source: "/obrigado-:uf([a-z]{2})", destination: "/obrigado/:uf" },
     ];
   },
   images: {

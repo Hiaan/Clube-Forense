@@ -629,8 +629,8 @@ create table if not exists alunos_base (
 `,
   "create index if not exists alunos_base_cpf_idx on alunos_base (cpf_hash);",
 
-  // Lista de espera da mentoria, por estado (páginas /mentoria-xx e
-  // /obrigado-xx). Uma linha por pessoa e estado: quem se inscreve de novo só
+  // Lista de espera da mentoria (página /listamentoria; o estado vem do
+  // formulário). Uma linha por pessoa e estado: quem se inscreve de novo só
   // atualiza o contato. `origem` diz de onde veio — a página de obrigado da
   // compra, o blog ou a própria página da mentoria.
   `
