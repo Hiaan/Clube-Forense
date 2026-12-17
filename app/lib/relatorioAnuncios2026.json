@@ -128,8 +128,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 112,
-    "bruto": 311680,
-    "liquido": 178051.17
+    "bruto": 311680
    }
   },
   {
@@ -247,8 +246,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 89,
-    "bruto": 215983,
-    "liquido": 123366.06
+    "bruto": 215983
    }
   },
   {
@@ -366,8 +364,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 31,
-    "bruto": 119187.3,
-    "liquido": 67773.58
+    "bruto": 119187.3
    }
   },
   {
@@ -485,8 +482,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 29,
-    "bruto": 107163,
-    "liquido": 61232.46
+    "bruto": 107163
    }
   },
   {
@@ -604,8 +600,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 38,
-    "bruto": 147374.25,
-    "liquido": 84211.81
+    "bruto": 147374.25
    }
   },
   {
@@ -711,8 +706,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 32,
-    "bruto": 122210,
-    "liquido": 69455.96
+    "bruto": 122210
    }
   },
   {
@@ -830,8 +824,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 46,
-    "bruto": 179797.71,
-    "liquido": 102739.6
+    "bruto": 179797.71
    }
   },
   {
@@ -949,8 +942,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 28,
-    "bruto": 109069,
-    "liquido": 62323.81
+    "bruto": 109069
    }
   },
   {
@@ -1068,8 +1060,7 @@
    "minCompras": 1,
    "vendas": {
     "faturas": 24,
-    "bruto": 84231,
-    "liquido": 48127.42
+    "bruto": 84231
    }
   },
   {
@@ -1187,8 +1178,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 60,
-    "bruto": 226873.39,
-    "liquido": 118651.32
+    "bruto": 226873.39
    }
   },
   {
@@ -1306,8 +1296,7 @@
    "minCompras": 2,
    "vendas": {
     "faturas": 60,
-    "bruto": 294701.41,
-    "liquido": 151823.77
+    "bruto": 294701.41
    }
   },
   {
@@ -1429,7 +1418,6 @@
  "vendasTotal": {
   "faturas": 549,
   "bruto": 1918270.06,
-  "liquido": 1067756.96,
   "gastoMeta": 428176.62
  }
 }

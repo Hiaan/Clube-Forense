@@ -36,7 +36,7 @@ interface Mes {
   principais: Anuncio[];
   melhores: Anuncio[];
   minCompras: number;
-  vendas?: { faturas: number; bruto: number; liquido: number };
+  vendas?: { faturas: number; bruto: number };
 }
 
 const D = dados as unknown as {
@@ -55,7 +55,7 @@ const D = dados as unknown as {
   };
   meses: Mes[];
   vendasFonte: string;
-  vendasTotal: { faturas: number; bruto: number; liquido: number; gastoMeta: number };
+  vendasTotal: { faturas: number; bruto: number; gastoMeta: number };
 };
 
 const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -109,7 +109,7 @@ function GraficoMeses({ meses }: { meses: Mes[] }) {
   );
 }
 
-/** ROAS bruto por mês (faturamento da Eduzz ÷ gasto no Meta), com o líquido embaixo. */
+/** ROAS por mês (faturamento da Eduzz ÷ gasto no Meta), com o faturamento embaixo. */
 function GraficoRoas({ meses }: { meses: (Mes & { vendas: NonNullable<Mes["vendas"]> })[] }) {
   const W = 760;
   const H = 240;
@@ -135,7 +135,7 @@ function GraficoRoas({ meses }: { meses: (Mes & { vendas: NonNullable<Mes["venda
               {m.nome.slice(0, 3)}
             </text>
             <text x={xx + w / 2} y={base + 28} fontSize={9.5} textAnchor="middle" fill="#9ca3af">
-              líq. {x(m.vendas.liquido / m.gasto)}
+              {REAIS0.format(m.vendas.bruto / 1000).replace(/\s?R\$\s?/, "R$ ")}k
             </text>
           </g>
         );
@@ -279,23 +279,21 @@ export default function RelatorioAnunciosPage() {
         descricao={`ROAS = faturamento da Eduzz no mês ÷ valor gasto no Meta no mês. ${D.vendasFonte}.`}
       >
         <div className="mb-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Numero rotulo="Faturamento bruto (Eduzz)" valor={REAIS0.format(vt.bruto)} rodape={`${INT.format(vt.faturas)} faturas pagas`} icone="dinheiro" destaque />
-          <Numero rotulo="Ganho líquido (Eduzz)" valor={REAIS0.format(vt.liquido)} rodape="o que ficou depois de taxas e repasses" icone="dinheiro" />
-          <Numero rotulo="ROAS bruto" valor={x(vt.bruto / vt.gastoMeta)} rodape={`sobre ${REAIS0.format(vt.gastoMeta)} gastos no Meta`} icone="estrela" destaque />
-          <Numero rotulo="ROAS líquido" valor={x(vt.liquido / vt.gastoMeta)} rodape={`melhor mês: ${melhorRoas.nome} (${x(roasMes(melhorRoas))}) · pior: ${piorRoas.nome} (${x(roasMes(piorRoas))})`} icone="estrela" />
+          <Numero rotulo="Faturamento (Eduzz)" valor={REAIS0.format(vt.bruto)} rodape={`${INT.format(vt.faturas)} faturas pagas`} icone="dinheiro" destaque />
+          <Numero rotulo="Gasto no Meta" valor={REAIS0.format(vt.gastoMeta)} rodape="janeiro a novembro" icone="dinheiro" />
+          <Numero rotulo="ROAS" valor={x(vt.bruto / vt.gastoMeta)} rodape={`melhor mês: ${melhorRoas.nome} (${x(roasMes(melhorRoas))}) · pior: ${piorRoas.nome} (${x(roasMes(piorRoas))})`} icone="estrela" destaque />
+          <Numero rotulo="Gasto por venda" valor={REAIS.format(vt.gastoMeta / vt.faturas)} rodape="gasto no Meta ÷ faturas pagas" icone="pessoas" />
         </div>
         <GraficoRoas meses={comVendas} />
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <table className="w-full min-w-[640px] text-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
             <thead>
               <tr className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-400">
                 <th className="py-2 pr-3 font-medium">Mês</th>
                 <th className="py-2 pr-3 text-right font-medium">Gasto Meta</th>
                 <th className="py-2 pr-3 text-right font-medium">Faturas pagas</th>
-                <th className="py-2 pr-3 text-right font-medium">Faturamento bruto</th>
-                <th className="py-2 pr-3 text-right font-medium">Ganho líquido</th>
-                <th className="py-2 pr-3 text-right font-medium">ROAS bruto</th>
-                <th className="py-2 pr-3 text-right font-medium">ROAS líquido</th>
+                <th className="py-2 pr-3 text-right font-medium">Faturamento</th>
+                <th className="py-2 pr-3 text-right font-medium">ROAS</th>
                 <th className="py-2 text-right font-medium">Gasto por venda</th>
               </tr>
             </thead>
@@ -306,9 +304,7 @@ export default function RelatorioAnunciosPage() {
                   <td className="py-2 pr-3 text-right">{REAIS.format(m.gasto)}</td>
                   <td className="py-2 pr-3 text-right">{m.vendas.faturas}</td>
                   <td className="py-2 pr-3 text-right">{REAIS.format(m.vendas.bruto)}</td>
-                  <td className="py-2 pr-3 text-right">{REAIS.format(m.vendas.liquido)}</td>
                   <td className="py-2 pr-3 text-right font-semibold text-gray-900">{x(roasMes(m))}</td>
-                  <td className="py-2 pr-3 text-right">{x(m.vendas.liquido / m.gasto)}</td>
                   <td className="py-2 text-right">{REAIS.format(m.gasto / m.vendas.faturas)}</td>
                 </tr>
               ))}
@@ -317,9 +313,7 @@ export default function RelatorioAnunciosPage() {
                 <td className="py-2 pr-3 text-right">{REAIS.format(vt.gastoMeta)}</td>
                 <td className="py-2 pr-3 text-right">{vt.faturas}</td>
                 <td className="py-2 pr-3 text-right">{REAIS.format(vt.bruto)}</td>
-                <td className="py-2 pr-3 text-right">{REAIS.format(vt.liquido)}</td>
                 <td className="py-2 pr-3 text-right">{x(vt.bruto / vt.gastoMeta)}</td>
-                <td className="py-2 pr-3 text-right">{x(vt.liquido / vt.gastoMeta)}</td>
                 <td className="py-2 text-right">{REAIS.format(vt.gastoMeta / vt.faturas)}</td>
               </tr>
             </tbody>
