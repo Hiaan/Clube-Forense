@@ -1419,5 +1419,200 @@
   "faturas": 549,
   "bruto": 1918270.06,
   "gastoMeta": 428176.62
+ },
+ "publico": {
+  "periodo": "1º jan a 16 dez 2026",
+  "fonte": "Gerenciador de Anúncios do Meta, detalhamento por idade e gênero, compras atribuídas pelo pixel, extraído em 17/12/2026",
+  "linhas": [
+   {
+    "idade": "18–24",
+    "genero": "Feminino",
+    "alcance": 41208,
+    "impr": 197084,
+    "gasto": 1349.73,
+    "cliques": 2163,
+    "compras": 1
+   },
+   {
+    "idade": "18–24",
+    "genero": "Masculino",
+    "alcance": 53382,
+    "impr": 234357,
+    "gasto": 1730.31,
+    "cliques": 2380,
+    "compras": 2
+   },
+   {
+    "idade": "18–24",
+    "genero": "Sem categoria",
+    "alcance": 265,
+    "impr": 1046,
+    "gasto": 4.52,
+    "cliques": 19,
+    "compras": 0
+   },
+   {
+    "idade": "25–34",
+    "genero": "Feminino",
+    "alcance": 282689,
+    "impr": 3363358,
+    "gasto": 91958.46,
+    "cliques": 26636,
+    "compras": 54
+   },
+   {
+    "idade": "25–34",
+    "genero": "Masculino",
+    "alcance": 345292,
+    "impr": 4605744,
+    "gasto": 99502.06,
+    "cliques": 34147,
+    "compras": 79
+   },
+   {
+    "idade": "25–34",
+    "genero": "Sem categoria",
+    "alcance": 1969,
+    "impr": 10068,
+    "gasto": 425.45,
+    "cliques": 131,
+    "compras": 0
+   },
+   {
+    "idade": "35–44",
+    "genero": "Feminino",
+    "alcance": 317234,
+    "impr": 2735330,
+    "gasto": 100386.96,
+    "cliques": 35461,
+    "compras": 56
+   },
+   {
+    "idade": "35–44",
+    "genero": "Masculino",
+    "alcance": 421241,
+    "impr": 4253437,
+    "gasto": 113821.76,
+    "cliques": 40843,
+    "compras": 76
+   },
+   {
+    "idade": "35–44",
+    "genero": "Sem categoria",
+    "alcance": 2404,
+    "impr": 14587,
+    "gasto": 914.13,
+    "cliques": 151,
+    "compras": 0
+   },
+   {
+    "idade": "45–54",
+    "genero": "Feminino",
+    "alcance": 54892,
+    "impr": 305209,
+    "gasto": 13791.82,
+    "cliques": 6205,
+    "compras": 15
+   },
+   {
+    "idade": "45–54",
+    "genero": "Masculino",
+    "alcance": 72648,
+    "impr": 502126,
+    "gasto": 16568.67,
+    "cliques": 7913,
+    "compras": 17
+   },
+   {
+    "idade": "45–54",
+    "genero": "Sem categoria",
+    "alcance": 379,
+    "impr": 1509,
+    "gasto": 70.13,
+    "cliques": 35,
+    "compras": 0
+   },
+   {
+    "idade": "55–64",
+    "genero": "Feminino",
+    "alcance": 19667,
+    "impr": 89777,
+    "gasto": 1777.13,
+    "cliques": 3788,
+    "compras": 1
+   },
+   {
+    "idade": "55–64",
+    "genero": "Masculino",
+    "alcance": 21214,
+    "impr": 108345,
+    "gasto": 2090.33,
+    "cliques": 2008,
+    "compras": 2
+   },
+   {
+    "idade": "55–64",
+    "genero": "Sem categoria",
+    "alcance": 92,
+    "impr": 237,
+    "gasto": 3.96,
+    "cliques": 4,
+    "compras": 0
+   },
+   {
+    "idade": "65+",
+    "genero": "Feminino",
+    "alcance": 15970,
+    "impr": 64193,
+    "gasto": 1094.53,
+    "cliques": 1814,
+    "compras": 1
+   },
+   {
+    "idade": "65+",
+    "genero": "Masculino",
+    "alcance": 14636,
+    "impr": 73247,
+    "gasto": 1447.47,
+    "cliques": 1362,
+    "compras": 1
+   },
+   {
+    "idade": "65+",
+    "genero": "Sem categoria",
+    "alcance": 53,
+    "impr": 186,
+    "gasto": 2.14,
+    "cliques": 3,
+    "compras": 0
+   },
+   {
+    "idade": "Sem categoria",
+    "genero": "Feminino",
+    "alcance": 609,
+    "impr": 887,
+    "gasto": 21.39,
+    "cliques": 5,
+    "compras": 0
+   },
+   {
+    "idade": "Sem categoria",
+    "genero": "Masculino",
+    "alcance": 695,
+    "impr": 976,
+    "gasto": 17.34,
+    "cliques": 7,
+    "compras": 0
+   },
+   {
+    "idade": "Sem categoria",
+    "genero": "Sem categoria",
+    "alcance": 377604,
+    "impr": 413832,
+    "gasto": 442.54,
+    "cliques": 402,
+    "compras": 3
+   }
+  ]
  }
 }

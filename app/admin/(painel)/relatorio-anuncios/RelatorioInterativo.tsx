@@ -43,16 +43,27 @@ export interface Mes {
   vendas?: { faturas: number; bruto: number };
 }
 
+export interface LinhaPublico {
+  idade: string;
+  genero: string;
+  alcance: number;
+  impr: number;
+  gasto: number;
+  cliques: number;
+  compras: number;
+}
+
 export interface Dados {
   conta: string;
   periodo: string;
   extraidoEm: string;
   vendasFonte: string;
   meses: Mes[];
+  publico?: { periodo: string; fonte: string; linhas: LinhaPublico[] };
 }
 
-type Metrica = "investXfat" | "roas" | "cpc" | "ctr" | "alcance" | "compras";
-type SecaoId = "kpis" | "grafico" | "destaques" | "roas" | "mes" | "ranking";
+type Metrica = "investXfat" | "vendas" | "roas" | "cpc" | "ctr" | "alcance" | "compras";
+type SecaoId = "kpis" | "grafico" | "destaques" | "roas" | "publico" | "mes" | "ranking";
 
 interface Config {
   titulo: string;
@@ -73,7 +84,7 @@ const PADRAO: Config = {
   notas: {},
   tema: "escuro",
   cor: "#ffcd07",
-  secoes: { kpis: true, grafico: true, destaques: true, roas: true, mes: true, ranking: true },
+  secoes: { kpis: true, grafico: true, destaques: true, roas: true, publico: true, mes: true, ranking: true },
   titulosSecoes: {
     kpis: "Visão geral",
     grafico: "Investimento × faturamento",
@@ -81,6 +92,7 @@ const PADRAO: Config = {
     roas: "ROAS mês a mês",
     mes: "Raio-x do mês",
     ranking: "Anúncios que mais performaram",
+    publico: "Quem compra",
   },
   ocultos: [],
 };
@@ -380,6 +392,7 @@ const METRICAS: { id: Metrica; rotulo: string }[] = [
   { id: "cpc", rotulo: "CPC" },
   { id: "ctr", rotulo: "CTR" },
   { id: "alcance", rotulo: "Alcance" },
+  { id: "vendas", rotulo: "Vendas Eduzz × Meta" },
   { id: "compras", rotulo: "Compras (Meta)" },
 ];
 
@@ -426,6 +439,7 @@ function GraficoPrincipal({
     metrica === "roas" ? fx(v) : metrica === "cpc" ? BRL.format(v) : metrica === "ctr" ? pct(v) : metrica === "alcance" ? curtoN(v) : metrica === "compras" ? INT.format(v) : curto(v);
 
   const maxDuplo = Math.max(1, ...meses.map((m) => Math.max(m.gasto, m.vendas?.bruto ?? 0)));
+  const maxVendas = Math.max(1, ...meses.map((m) => Math.max(m.compras, m.vendas?.faturas ?? 0)));
   const valores = meses.map(valor);
   const maxSimples = Math.max(1, ...valores.map((v) => v ?? 0));
   const roasVals = meses.map(roasDe);
@@ -488,6 +502,37 @@ function GraficoPrincipal({
                       style={{ transition: "all .5s cubic-bezier(.2,.8,.2,1)" }}
                     />
                   )}
+                </>
+              ) : metrica === "vendas" ? (
+                <>
+                  {mm.vendas && (
+                    <>
+                      <rect
+                        x={x0 + col * 0.18}
+                        width={col * 0.3}
+                        y={base - (mm.vendas.faturas / maxVendas) * alturaUtil}
+                        height={(mm.vendas.faturas / maxVendas) * alturaUtil}
+                        rx={6}
+                        fill="url(#gAc)"
+                        style={{ transition: "all .5s cubic-bezier(.2,.8,.2,1)" }}
+                      />
+                      <text x={x0 + col * 0.33} y={base - (mm.vendas.faturas / maxVendas) * alturaUtil - 7} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--ink)">
+                        {mm.vendas.faturas}
+                      </text>
+                    </>
+                  )}
+                  <rect
+                    x={x0 + col * 0.52}
+                    width={col * 0.3}
+                    y={base - (mm.compras / maxVendas) * alturaUtil}
+                    height={(mm.compras / maxVendas) * alturaUtil}
+                    rx={6}
+                    fill="url(#gInk)"
+                    style={{ transition: "all .5s cubic-bezier(.2,.8,.2,1)" }}
+                  />
+                  <text x={x0 + col * 0.67} y={base - (mm.compras / maxVendas) * alturaUtil - 7} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--muted)">
+                    {mm.compras}
+                  </text>
                 </>
               ) : (
                 valores[i] != null && (
@@ -553,6 +598,18 @@ function GraficoPrincipal({
         <line x1={pad.l} x2={W - pad.r} y1={base} y2={base} stroke="var(--line)" strokeWidth={1.5} />
       </svg>
 
+      {metrica === "vendas" && (
+        <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
+          <span className="flex items-center gap-1.5">
+            <i className="inline-block h-3 w-3 rounded bg-[var(--ac)]" /> Vendas pagas na Eduzz (todas as origens)
+          </span>
+          <span className="flex items-center gap-1.5">
+            <i className="inline-block h-3 w-3 rounded bg-[var(--ink)] opacity-50" /> Compras atribuídas pelo pixel do Meta
+          </span>
+          <span className="ml-auto print:hidden">A diferença mostra o que o pixel não rastreou ou veio de outros canais</span>
+        </div>
+      )}
+
       {metrica === "investXfat" && (
         <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-[var(--muted)]">
           <span className="flex items-center gap-1.5">
@@ -585,6 +642,8 @@ function GraficoPrincipal({
             <dd className="text-right font-semibold text-[var(--ink)]">{m.vendas ? fx(m.vendas.bruto / m.gasto) : "—"}</dd>
             <dt>Vendas Eduzz</dt>
             <dd className="text-right text-[var(--ink)]">{m.vendas?.faturas ?? "—"}</dd>
+            <dt>Compras (Meta)</dt>
+            <dd className="text-right text-[var(--ink)]">{m.compras}</dd>
             <dt>CPC</dt>
             <dd className="text-right text-[var(--ink)]">{BRL.format(m.cpc)}</dd>
             <dt>CTR</dt>
@@ -621,11 +680,44 @@ function resumo(meses: Mes[]) {
     impr,
     compras,
     custoVenda: faturas ? gastoComVendas / faturas : 0,
+    comprasMetaComVendas: comVendas.reduce((a, m) => a + m.compras, 0),
     comVendas,
   };
 }
 
-function destaquesAuto(meses: Mes[]): string[] {
+const IDADES = ["18–24", "25–34", "35–44", "45–54", "55–64", "65+"];
+
+function resumoPublico(linhas: LinhaPublico[]) {
+  const soma = (f: (l: LinhaPublico) => boolean) => {
+    const ls = linhas.filter(f);
+    const gasto = ls.reduce((a, l) => a + l.gasto, 0);
+    const compras = ls.reduce((a, l) => a + l.compras, 0);
+    const cliques = ls.reduce((a, l) => a + l.cliques, 0);
+    const impr = ls.reduce((a, l) => a + l.impr, 0);
+    const alcance = ls.reduce((a, l) => a + l.alcance, 0);
+    return { gasto, compras, cliques, impr, alcance, cpa: compras ? gasto / compras : null, ctr: impr ? (cliques / impr) * 100 : 0 };
+  };
+  const total = soma(() => true);
+  const generos = {
+    Masculino: soma((l) => l.genero === "Masculino"),
+    Feminino: soma((l) => l.genero === "Feminino"),
+  };
+  const idades = IDADES.map((idade) => ({
+    idade,
+    tudo: soma((l) => l.idade === idade),
+    m: soma((l) => l.idade === idade && l.genero === "Masculino"),
+    f: soma((l) => l.idade === idade && l.genero === "Feminino"),
+  }));
+  const combos = linhas
+    .filter((l) => IDADES.includes(l.idade) && l.genero !== "Sem categoria")
+    .sort((a, b) => b.compras - a.compras);
+  const semCategoria = total.compras - generos.Masculino.compras - generos.Feminino.compras;
+  // Porcentagens sempre sobre as compras com idade e gênero informados.
+  const conhecidas = Math.max(1, generos.Masculino.compras + generos.Feminino.compras);
+  return { total, generos, idades, topCombo: combos[0], semCategoria, conhecidas };
+}
+
+function destaquesAuto(meses: Mes[], publico?: LinhaPublico[]): string[] {
   const r = resumo(meses);
   const out: string[] = [];
   if (r.comVendas.length) {
@@ -640,6 +732,15 @@ function destaquesAuto(meses: Mes[]): string[] {
   const todos = meses.flatMap((m) => m.principais.concat(m.melhores).map((a) => ({ a, m })));
   const top = todos.filter((x) => x.a.compras).sort((x, y) => (y.a.compras ?? 0) - (x.a.compras ?? 0))[0];
   if (top) out.push(`Anúncio campeão de compras: “${top.a.nome}”, ${top.a.compras} compras em ${top.m.nome.toLowerCase()}.`);
+  if (publico?.length) {
+    const p = resumoPublico(publico);
+    const topIdade = [...p.idades].sort((a, b) => b.tudo.compras - a.tudo.compras)[0];
+    const lider = p.generos.Masculino.compras >= p.generos.Feminino.compras ? "Homens" : "Mulheres";
+    const g = lider === "Homens" ? p.generos.Masculino : p.generos.Feminino;
+    out.push(
+      `Quem mais compra pelos anúncios: ${lider.toLowerCase()} (${dec((g.compras / p.conhecidas) * 100, 0)}% das compras) e a faixa de ${topIdade.idade} anos (${dec((topIdade.tudo.compras / p.conhecidas) * 100, 0)}%).`,
+    );
+  }
   return out;
 }
 
@@ -655,13 +756,15 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
   const [fim, setFim] = useState(ultimoComVendas);
   const [mesSel, setMesSel] = useState<string>(dados.meses.find((m) => m.chave === "2026-10")?.chave ?? dados.meses[0].chave);
   const [ordem, setOrdem] = useState<"compras" | "cpa" | "gasto" | "ctr">("compras");
+  const [metPub, setMetPub] = useState<"compras" | "cpa" | "gasto" | "ctr">("compras");
   const [apresentando, setApresentando] = useState(false);
   const [slide, setSlide] = useState(0);
   const raiz = useRef<HTMLDivElement>(null);
 
   const meses = useMemo(() => dados.meses.slice(Math.min(ini, fim), Math.max(ini, fim) + 1), [dados.meses, ini, fim]);
   const r = useMemo(() => resumo(meses), [meses]);
-  const destaques = cfg.destaques ?? destaquesAuto(meses);
+  const destaques = cfg.destaques ?? destaquesAuto(meses, dados.publico?.linhas);
+  const pub = useMemo(() => (dados.publico ? resumoPublico(dados.publico.linhas) : null), [dados.publico]);
   const mes = dados.meses.find((m) => m.chave === mesSel) ?? meses[0];
   const idxMes = dados.meses.findIndex((m) => m.chave === mes.chave);
   const anterior = idxMes > 0 ? dados.meses[idxMes - 1] : undefined;
@@ -724,11 +827,23 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
         serie={r.comVendas.map((m) => m.vendas!.bruto)}
       />
       <Kpi rotulo="ROAS" valor={r.roas} formato={fx} rodape={r.comVendas.length < meses.length ? "só meses com vendas da Eduzz" : "faturamento ÷ investimento"} serie={r.comVendas.map((m) => m.vendas!.bruto / m.gasto)} destaque />
-      <Kpi rotulo="Investimento por venda" valor={r.custoVenda} formato={(v) => BRL.format(v)} rodape="gasto ÷ vendas pagas" serie={r.comVendas.map((m) => m.gasto / m.vendas!.faturas)} />
-      <Kpi rotulo="Impressões" valor={r.impr} formato={(v) => curtoN(v)} rodape={`${INT.format(r.cliques)} cliques no link`} serie={meses.map((m) => m.impressoes)} />
-      <Kpi rotulo="CPC médio" valor={r.cpc} formato={(v) => BRL.format(v)} rodape="custo por clique no link" serie={meses.map((m) => m.cpc)} />
-      <Kpi rotulo="CTR médio" valor={r.ctr} formato={pct} rodape="cliques ÷ impressões" serie={meses.map((m) => m.ctr)} />
-      <Kpi rotulo="Compras atribuídas (Meta)" valor={r.compras} formato={(v) => INT.format(Math.round(v))} rodape="pelo pixel do Meta" serie={meses.map((m) => m.compras)} />
+      <Kpi
+        rotulo="Vendas Eduzz"
+        valor={r.faturas}
+        formato={(v) => INT.format(Math.round(v))}
+        rodape="faturas pagas, todas as origens"
+        serie={r.comVendas.map((m) => m.vendas!.faturas)}
+      />
+      <Kpi rotulo="Investimento por venda" valor={r.custoVenda} formato={(v) => BRL.format(v)} rodape="gasto ÷ vendas da Eduzz" serie={r.comVendas.map((m) => m.gasto / m.vendas!.faturas)} />
+      <Kpi
+        rotulo="Compras atribuídas (Meta)"
+        valor={r.compras}
+        formato={(v) => INT.format(Math.round(v))}
+        rodape={r.faturas ? `pixel rastreou ${dec((r.comprasMetaComVendas / r.faturas) * 100, 0)}% das vendas da Eduzz` : "pelo pixel do Meta"}
+        serie={meses.map((m) => m.compras)}
+      />
+      <Kpi rotulo="CPC médio" valor={r.cpc} formato={(v) => BRL.format(v)} rodape={`${INT.format(r.cliques)} cliques no link`} serie={meses.map((m) => m.cpc)} />
+      <Kpi rotulo="CTR médio" valor={r.ctr} formato={pct} rodape={`${curtoN(r.impr)} impressões`} serie={meses.map((m) => m.ctr)} />
     </div>
   );
 
@@ -739,7 +854,13 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
         cfg={cfg}
         editar={editar}
         onTitulo={tituloSecao}
-        sub={metrica === "investXfat" ? "Barras: investimento e faturamento. Linha: ROAS." : undefined}
+        sub={
+          metrica === "investXfat"
+            ? "Barras: investimento e faturamento. Linha: ROAS."
+            : metrica === "vendas"
+              ? "Vendas reais da Eduzz comparadas com as compras que o pixel do Meta atribuiu."
+              : undefined
+        }
         extra={<Abas opcoes={METRICAS} valor={metrica} onChange={setMetrica} />}
       />
       <GraficoPrincipal
@@ -947,6 +1068,145 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
     </Cartao>
   );
 
+  const secPublico = pub ? (
+    <Cartao>
+      <TituloSecao
+        id="publico"
+        cfg={cfg}
+        editar={editar}
+        onTitulo={tituloSecao}
+        sub={`Compras atribuídas pelo pixel do Meta por idade e gênero, de ${dados.publico!.periodo}. A Eduzz não informa idade nem gênero.`}
+        extra={
+          <Abas
+            opcoes={[
+              { id: "compras", rotulo: "Compras" },
+              { id: "cpa", rotulo: "Custo por compra" },
+              { id: "gasto", rotulo: "Investimento" },
+              { id: "ctr", rotulo: "CTR" },
+            ]}
+            valor={metPub}
+            onChange={setMetPub}
+          />
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
+        <div>
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Gênero</p>
+          <div className="mb-4 flex h-12 overflow-hidden rounded-2xl text-sm font-bold">
+            {(["Masculino", "Feminino"] as const).map((g, i) => {
+              const v = pub.generos[g];
+              const tot = pub.generos.Masculino.compras + pub.generos.Feminino.compras;
+              const share = tot ? v.compras / tot : 0;
+              return (
+                <div
+                  key={g}
+                  className="flex items-center justify-center"
+                  style={{
+                    width: `${share * 100}%`,
+                    background: i === 0 ? "var(--ac)" : "color-mix(in srgb, var(--ink) 18%, var(--card))",
+                    color: i === 0 ? "#000" : "var(--ink)",
+                    transition: "width .6s",
+                  }}
+                >
+                  {dec(share * 100, 0)}%
+                </div>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {(["Masculino", "Feminino"] as const).map((g, i) => {
+              const v = pub.generos[g];
+              return (
+                <div key={g} className="rounded-2xl bg-[var(--soft)] p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
+                    <i className="inline-block h-3 w-3 rounded" style={{ background: i === 0 ? "var(--ac)" : "color-mix(in srgb, var(--ink) 30%, var(--card))" }} />
+                    {g === "Masculino" ? "Homens" : "Mulheres"}
+                  </p>
+                  <p className="mt-2 text-3xl font-semibold tabular-nums text-[var(--ink)]">{v.compras}</p>
+                  <p className="text-xs text-[var(--muted)]">compras</p>
+                  <dl className="mt-3 grid grid-cols-2 gap-y-1 text-xs tabular-nums">
+                    <dt className="text-[var(--muted)]">Custo/compra</dt>
+                    <dd className="text-right text-[var(--ink)]">{v.cpa ? BRL0.format(v.cpa) : "—"}</dd>
+                    <dt className="text-[var(--muted)]">Investimento</dt>
+                    <dd className="text-right text-[var(--ink)]">{curto(v.gasto)}</dd>
+                    <dt className="text-[var(--muted)]">CTR</dt>
+                    <dd className="text-right text-[var(--ink)]">{pct(v.ctr)}</dd>
+                  </dl>
+                </div>
+              );
+            })}
+          </div>
+          {pub.topCombo && (
+            <div className="mt-4 rounded-2xl border border-[var(--ac)] p-4">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Perfil que mais comprou</p>
+              <p className="mt-1 text-xl font-semibold text-[var(--ink)]">
+                {pub.topCombo.genero === "Masculino" ? "Homens" : "Mulheres"} de {pub.topCombo.idade} anos
+              </p>
+              <p className="text-sm text-[var(--muted)]">
+                {pub.topCombo.compras} compras ({dec((pub.topCombo.compras / pub.conhecidas) * 100, 0)}% do total) a{" "}
+                {BRL0.format(pub.topCombo.gasto / Math.max(1, pub.topCombo.compras))} cada
+              </p>
+            </div>
+          )}
+        </div>
+        <div>
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">Idade</p>
+          {(() => {
+            const val = (x: ReturnType<typeof resumoPublico>["idades"][number]["tudo"]) =>
+              metPub === "compras" ? x.compras : metPub === "cpa" ? (x.cpa ?? 0) : metPub === "gasto" ? x.gasto : x.ctr;
+            const fmtV = (v: number) => (metPub === "compras" ? INT.format(v) : metPub === "cpa" ? BRL0.format(v) : metPub === "gasto" ? curto(v) : pct(v));
+            const max = Math.max(1, ...pub.idades.map((i) => val(i.tudo)));
+            const melhor =
+              metPub === "cpa"
+                ? [...pub.idades].filter((i) => i.tudo.compras >= 3).sort((a, b) => (a.tudo.cpa ?? 1e9) - (b.tudo.cpa ?? 1e9))[0]?.idade
+                : [...pub.idades].sort((a, b) => val(b.tudo) - val(a.tudo))[0]?.idade;
+            return (
+              <div className="flex h-72 items-end gap-3">
+                {pub.idades.map((i) => {
+                  const v = val(i.tudo);
+                  const h = (v / max) * 100;
+                  const top = i.idade === melhor;
+                  const totC = i.tudo.compras || 1;
+                  return (
+                    <div key={i.idade} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                      <span className={`text-sm font-bold tabular-nums ${top ? "text-[var(--ink)]" : "text-[var(--muted)]"}`}>{v ? fmtV(v) : "—"}</span>
+                      <div
+                        className="relative w-full overflow-hidden rounded-xl"
+                        style={{ height: `${Math.max(h, 2)}%`, transition: "height .6s cubic-bezier(.2,.8,.2,1)", outline: top ? "2px solid var(--ac)" : undefined, outlineOffset: 3 }}
+                        title={`${i.idade}: ${i.m.compras} homens, ${i.f.compras} mulheres`}
+                      >
+                        {metPub === "compras" ? (
+                          <>
+                            <div className="absolute inset-x-0 bottom-0 bg-[var(--ac)]" style={{ height: `${(i.m.compras / totC) * 100}%` }} />
+                            <div
+                              className="absolute inset-x-0 top-0"
+                              style={{ height: `${(i.f.compras / totC) * 100}%`, background: "color-mix(in srgb, var(--ink) 30%, var(--card))" }}
+                            />
+                          </>
+                        ) : (
+                          <div className="absolute inset-0" style={{ background: top ? "var(--ac)" : "color-mix(in srgb, var(--ac) 45%, var(--card))" }} />
+                        )}
+                      </div>
+                      <span className={`text-xs ${top ? "font-bold text-[var(--ink)]" : "text-[var(--muted)]"}`}>{i.idade}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
+          <p className="mt-3 text-xs text-[var(--muted)]">
+            {metPub === "compras"
+              ? "Em cada barra: amarelo = homens, cinza = mulheres. Passe o mouse para ver os números."
+              : metPub === "cpa"
+                ? "Contorno = menor custo por compra entre as faixas com 3 compras ou mais."
+                : "Contorno = faixa com o maior valor."}{" "}
+            {pub.semCategoria > 0 && `${pub.semCategoria} compras ficaram sem idade/gênero informados.`}
+          </p>
+        </div>
+      </div>
+    </Cartao>
+  ) : null;
+
   const secRanking = (
     <Cartao>
       <TituloSecao
@@ -1019,9 +1279,10 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
     if (cfg.secoes.roas) s.push({ id: "roas", titulo: cfg.titulosSecoes.roas });
     if (cfg.secoes.destaques) s.push({ id: "destaques", titulo: cfg.titulosSecoes.destaques });
     if (cfg.secoes.mes) s.push({ id: "mes", titulo: cfg.titulosSecoes.mes });
+    if (cfg.secoes.publico && dados.publico) s.push({ id: "publico", titulo: cfg.titulosSecoes.publico });
     if (cfg.secoes.ranking) s.push({ id: "ranking", titulo: cfg.titulosSecoes.ranking });
     return s;
-  }, [cfg.secoes, cfg.titulosSecoes]);
+  }, [cfg.secoes, cfg.titulosSecoes, dados.publico]);
 
   const abrirApresentacao = () => {
     setSlide(0);
@@ -1110,6 +1371,8 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
         return secDestaques;
       case "mes":
         return secMes;
+      case "publico":
+        return secPublico;
       default:
         return secRanking;
     }
@@ -1299,6 +1562,7 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
             {secMes}
           </div>
         )}
+        {cfg.secoes.publico && secPublico}
         {cfg.secoes.ranking && secRanking}
         <p className="px-2 pb-2 text-[11px] leading-relaxed text-[var(--muted)]">
           Fontes: Gerenciador de Anúncios do Meta ({dados.conta}, atribuição padrão, extraído em 16/12/2026) e {dados.vendasFonte}. Compras (Meta) são as atribuídas
