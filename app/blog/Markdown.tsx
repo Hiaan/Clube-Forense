@@ -23,7 +23,7 @@ type Trecho =
   | { tipo: "texto"; valor: string }
   | { tipo: "negrito"; valor: string }
   | { tipo: "italico"; valor: string }
-  | { tipo: "link"; valor: string; href: string };
+  | { tipo: "link"; valor: string; href: string; botao?: boolean };
 
 /**
  * Quebra uma linha nos marcadores de formatação.
@@ -45,7 +45,11 @@ function trechos(linha: string): Trecho[] {
 
     if (achou.index > 0) saida.push({ tipo: "texto", valor: resto.slice(0, achou.index) });
 
-    if (achou[2]) saida.push({ tipo: "negrito", valor: achou[2] });
+    // **[texto](link)**: link em negrito vira botão de chamada ("Quero o
+    // preparatório"). Antes o negrito ganhava e o link aparecia cru na página.
+    const linkNoNegrito = achou[2]?.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (linkNoNegrito) saida.push({ tipo: "link", valor: linkNoNegrito[1], href: linkNoNegrito[2], botao: true });
+    else if (achou[2]) saida.push({ tipo: "negrito", valor: achou[2] });
     else if (achou[4]) saida.push({ tipo: "italico", valor: achou[4] });
     else if (achou[6]) saida.push({ tipo: "link", valor: achou[6], href: achou[7] });
 
@@ -99,6 +103,19 @@ function Linha({ texto: t }: { texto: string }) {
           // no Wix, host diferente do mapa e do blog — tratá-lo como interno
           // tirava o target e o rel de um link que sai daqui.
           const interno = href.startsWith("/");
+          if (p.botao) {
+            const botao =
+              "my-1 inline-block rounded-xl bg-[#ffcd07] px-5 py-3 font-black text-gray-900 no-underline transition hover:brightness-95";
+            return interno ? (
+              <Link key={i} href={href} className={botao}>
+                {p.valor} →
+              </Link>
+            ) : (
+              <a key={i} href={href} target="_blank" rel="noopener noreferrer nofollow" className={botao}>
+                {p.valor} →
+              </a>
+            );
+          }
           return interno ? (
             <Link key={i} href={href} className="font-semibold text-gray-900 underline decoration-[#ffcd07] decoration-2 underline-offset-2 hover:bg-[#fff9db]">
               {p.valor}
