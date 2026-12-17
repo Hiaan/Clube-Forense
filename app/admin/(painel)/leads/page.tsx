@@ -1,6 +1,7 @@
 // Quem se cadastrou pelo muro do mapa.
 
 import { listarLeads, resumoLeads } from "../../../lib/leadsRepo";
+import { listarMentoria } from "../../../lib/mentoriaRepo";
 import { ESTADO_POR_UF } from "../../../monitor/lib/estados";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ function quando(iso: string): string {
 }
 
 export default async function PainelLeads() {
-  const [leads, resumo] = await Promise.all([listarLeads(), resumoLeads()]);
+  const [leads, resumo, mentoria] = await Promise.all([listarLeads(), resumoLeads(), listarMentoria()]);
 
   if (leads === null) {
     return (
@@ -70,6 +71,55 @@ export default async function PainelLeads() {
           ))}
         </div>
       )}
+
+      {/* LISTA DE ESPERA DA MENTORIA (/mentoria-xx e /obrigado-xx). Em cima,
+          porque é o lead mais quente: quem pediu para entrar. */}
+      <section className="mb-8">
+        <h2 className="text-lg font-bold text-gray-900">Lista de espera da mentoria</h2>
+        <p className="mt-1 text-sm text-gray-500">
+          {mentoria?.length
+            ? `${mentoria.length} inscrição(ões). "Comprou" = veio da página de obrigado do preparatório.`
+            : "Ninguém entrou na lista ainda. Páginas: /mentoria-to (aberta) e /obrigado-to (depois da compra), uma por estado."}
+        </p>
+        {mentoria && mentoria.length > 0 && (
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Estado</th>
+                  <th className="px-4 py-3 font-semibold">Nome</th>
+                  <th className="px-4 py-3 font-semibold">E-mail</th>
+                  <th className="px-4 py-3 font-semibold">WhatsApp</th>
+                  <th className="px-4 py-3 font-semibold">Comprou</th>
+                  <th className="px-4 py-3 font-semibold">Origem</th>
+                  <th className="px-4 py-3 font-semibold">Quando</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {mentoria.map((m) => (
+                  <tr key={`${m.uf}-${m.email}`} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 font-mono text-xs font-bold">{m.uf}</td>
+                    <td className="px-4 py-3 font-medium text-gray-900">{m.nome}</td>
+                    <td className="px-4 py-3 text-gray-600">{m.email}</td>
+                    <td className="px-4 py-3 text-gray-600">
+                      {m.celular ? (
+                        <a href={`https://wa.me/${m.celular.length <= 11 ? "55" : ""}${m.celular}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline">
+                          {m.celular}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{m.comprou ? "sim" : "—"}</td>
+                    <td className="px-4 py-3 text-gray-600">{m.origem}{m.utm?.utm_source ? ` · ${m.utm.utm_source}` : ""}</td>
+                    <td className="px-4 py-3 text-gray-600">{quando(m.criadoEm)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {leads.length > 0 && (
         <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">

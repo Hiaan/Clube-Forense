@@ -59,4 +59,14 @@ Com o edital na rua, o tempo até a prova é de [PREENCHER: semanas até a prova
 
 O **preparatório do Clube Forense para a PC-TO** já está montado para o cargo de Perito Oficial em Medicina Legal, com professores que são médicos legistas, questões no estilo Cebraspe e o conteúdo do edital organizado por prioridade.
 
-**[Conheça o preparatório para a PC-TO](/preparatorio-to)**
+## Quer prestar o concurso para médico legista no Tocantins?
+
+Garanta já o seu lugar no **preparatório da PC-TO**: material pré e pós-edital, mais de 25 mil questões, eBooks e mapas mentais, grupo com os professores legistas e suporte até a prova.
+
+**[Quero o preparatório da PC-TO](/preparatorio-to)**
+
+## Mentoria Tocantins
+
+Para quem quer ser acompanhado de perto até a prova: encontros semanais e ao vivo com os professores, todo o edital na ordem do que mais cai e estratégia para a discursiva. As vagas são limitadas — entre na lista de espera e seja avisado primeiro quando abrir.
+
+**[Entrar na lista de espera da Mentoria Tocantins](/mentoria-to)**

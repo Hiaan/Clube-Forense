@@ -629,6 +629,26 @@ create table if not exists alunos_base (
 `,
   "create index if not exists alunos_base_cpf_idx on alunos_base (cpf_hash);",
 
+  // Lista de espera da mentoria, por estado (páginas /mentoria-xx e
+  // /obrigado-xx). Uma linha por pessoa e estado: quem se inscreve de novo só
+  // atualiza o contato. `origem` diz de onde veio — a página de obrigado da
+  // compra, o blog ou a própria página da mentoria.
+  `
+create table if not exists mentoria_espera (
+  id          bigserial primary key,
+  uf          text not null,
+  nome        text not null,
+  email       text not null,
+  celular     text,
+  comprou     boolean not null default false,
+  origem      text not null default 'pagina',
+  utm         jsonb,
+  criado_em   timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  unique (uf, email)
+);
+`,
+
   // Links de notícia cujo post foi apagado no painel. O robô não reabre pauta
   // para eles: sem isto, um post do robô apagado voltava na passada seguinte,
   // porque a notícia continua nos feeds e o índice único de fonte_url some
