@@ -79,12 +79,7 @@ function GraficoMeses({ meses }: { meses: Mes[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Gasto por mês em 2026">
       {[0.25, 0.5, 0.75, 1].map((f) => (
-        <g key={f}>
-          <line x1={0} x2={W} y1={base - (base - topo) * f} y2={base - (base - topo) * f} stroke="#eef0f3" />
-          <text x={2} y={base - (base - topo) * f - 3} fontSize={10} fill="#9ca3af">
-            {REAIS0.format(max * f)}
-          </text>
-        </g>
+        <line key={f} x1={0} x2={W} y1={base - (base - topo) * f} y2={base - (base - topo) * f} stroke="#f1f3f5" />
       ))}
       {meses.map((m, i) => {
         const h = ((base - topo) * m.gasto) / max;
@@ -118,11 +113,11 @@ function CartaoAnuncio({ a, destaque }: { a: Anuncio; destaque?: string }) {
         <img
           src={a.img}
           alt={`Miniatura do anúncio ${a.nome}`}
-          className="h-24 w-[54px] shrink-0 rounded-md bg-gray-200 object-cover"
+          className="h-24 w-16 shrink-0 rounded-md bg-gray-100 object-contain"
           loading="lazy"
         />
       ) : (
-        <span className="h-24 w-[54px] shrink-0 rounded-md bg-gray-200" />
+        <span className="h-24 w-16 shrink-0 rounded-md bg-gray-100" />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-gray-900" title={a.nome}>
