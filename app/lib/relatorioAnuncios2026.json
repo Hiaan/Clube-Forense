@@ -125,7 +125,12 @@
      "img": "/relatorio-anuncios-2026/2026-01-2.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 112,
+    "bruto": 311680,
+    "liquido": 178051.17
+   }
   },
   {
    "chave": "2026-02",
@@ -239,7 +244,12 @@
      "img": "/relatorio-anuncios-2026/2026-02-2.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 89,
+    "bruto": 215983,
+    "liquido": 123366.06
+   }
   },
   {
    "chave": "2026-03",
@@ -353,7 +363,12 @@
      "img": "/relatorio-anuncios-2026/2026-03-4.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 31,
+    "bruto": 119187.3,
+    "liquido": 67773.58
+   }
   },
   {
    "chave": "2026-04",
@@ -467,7 +482,12 @@
      "img": "/relatorio-anuncios-2026/2026-04-7.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 29,
+    "bruto": 107163,
+    "liquido": 61232.46
+   }
   },
   {
    "chave": "2026-05",
@@ -581,7 +601,12 @@
      "img": "/relatorio-anuncios-2026/2026-05-1.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 38,
+    "bruto": 147374.25,
+    "liquido": 84211.81
+   }
   },
   {
    "chave": "2026-06",
@@ -683,7 +708,12 @@
      "img": "/relatorio-anuncios-2026/2026-06-1.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 32,
+    "bruto": 122210,
+    "liquido": 69455.96
+   }
   },
   {
    "chave": "2026-07",
@@ -797,7 +827,12 @@
      "img": "/relatorio-anuncios-2026/2026-07-10.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 46,
+    "bruto": 179797.71,
+    "liquido": 102739.6
+   }
   },
   {
    "chave": "2026-08",
@@ -911,7 +946,12 @@
      "img": "/relatorio-anuncios-2026/2026-08-0.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 28,
+    "bruto": 109069,
+    "liquido": 62323.81
+   }
   },
   {
    "chave": "2026-09",
@@ -1025,7 +1065,12 @@
      "img": "/relatorio-anuncios-2026/2026-09-10.jpg"
     }
    ],
-   "minCompras": 1
+   "minCompras": 1,
+   "vendas": {
+    "faturas": 24,
+    "bruto": 84231,
+    "liquido": 48127.42
+   }
   },
   {
    "chave": "2026-10",
@@ -1139,7 +1184,12 @@
      "img": "/relatorio-anuncios-2026/2026-10-9.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 60,
+    "bruto": 226873.39,
+    "liquido": 118651.32
+   }
   },
   {
    "chave": "2026-11",
@@ -1253,7 +1303,12 @@
      "img": "/relatorio-anuncios-2026/2026-11-3.jpg"
     }
    ],
-   "minCompras": 2
+   "minCompras": 2,
+   "vendas": {
+    "faturas": 60,
+    "bruto": 294701.41,
+    "liquido": 151823.77
+   }
   },
   {
    "chave": "2026-12",
@@ -1369,5 +1424,12 @@
    ],
    "minCompras": 1
   }
- ]
+ ],
+ "vendasFonte": "Eduzz · faturas pagas por data de pagamento · conferido em 17/12/2026",
+ "vendasTotal": {
+  "faturas": 549,
+  "bruto": 1918270.06,
+  "liquido": 1067756.96,
+  "gastoMeta": 428176.62
+ }
 }
