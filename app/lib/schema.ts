@@ -154,6 +154,19 @@ export function perguntas(lista: Pergunta[]): Json {
   };
 }
 
+/** A trilha "Início › Blog › Categoria › Post", para o Google mostrar o caminho. */
+export function trilha(itens: { nome: string; url: string }[]): Json {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: itens.map((x, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: x.nome,
+      item: x.url,
+    })),
+  };
+}
+
 /** Uma matéria do blog. */
 export function materia({
   url,
@@ -163,6 +176,7 @@ export function materia({
   atualizadoEm,
   imagem,
   estado,
+  orgao,
 }: {
   url: string;
   titulo: string;
@@ -171,6 +185,8 @@ export function materia({
   atualizadoEm: string | null;
   imagem: string | null;
   estado: string | null;
+  /** "PC-TO": entra no `about`, que é por onde a IA liga o post ao órgão. */
+  orgao?: string | null;
 }): Json {
   return {
     "@type": "NewsArticle",
@@ -187,7 +203,13 @@ export function materia({
     ...(imagem ? { image: imagem } : { image: `${SITE}/opengraph-image.jpg` }),
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    about: ["Concurso para médico legista", ...(estado ? [estado] : [])],
+    about: [
+      "Concurso para médico legista",
+      "Perito médico-legista",
+      ...(estado ? [estado] : []),
+      ...(orgao ? [orgao] : []),
+    ],
+    isAccessibleForFree: true,
   };
 }
 

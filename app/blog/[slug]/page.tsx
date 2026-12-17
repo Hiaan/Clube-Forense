@@ -9,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { urlDoPost } from "../../lib/site";
+import { baseDoSite, urlDoPost } from "../../lib/site";
 import type { Metadata } from "next";
 
 import AvisoPostAntigo from "../AvisoPostAntigo";
@@ -20,7 +20,8 @@ import { nomeCategoria, nomeEstado, orgaoPorSlug } from "../lib/taxonomia";
 import ContarVisita from "../../components/ContarVisita";
 import ContarSaida from "../../components/ContarSaida";
 import DadosEstruturados from "../../components/DadosEstruturados";
-import { grafo, materia } from "../../lib/schema";
+import { grafo, materia, perguntas, trilha } from "../../lib/schema";
+import { perguntasDoPost } from "../lib/perguntasDoPost";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,14 @@ export async function generateMetadata({
       description: post.resumo || undefined,
       type: "article",
       publishedTime: post.publicadoEm ?? undefined,
-      images: post.capaUrl ? [post.capaUrl] : undefined,
+      modifiedTime: post.atualizadoEm ?? undefined,
+      locale: "pt_BR",
+      siteName: "Clube Forense",
+      // Sem capa, a imagem do site: post compartilhado no WhatsApp ou nas
+      // redes sem imagem nenhuma é post que ninguém clica.
+      images: [post.capaUrl ?? `${baseDoSite()}/opengraph-image.jpg`],
     },
+    twitter: { card: "summary_large_image" },
     // A canônica é absoluta de propósito: a mesma página pode responder em
     // mais de um endereço, e sem ela o Google escolhe sozinho qual indexar,
     // dividindo a reputação entre os dois. O domínio vem de `baseDoSite` e não
@@ -58,6 +65,7 @@ export default async function PaginaPost({ params }: { params: Promise<{ slug: s
   const orgao = post.orgao ? orgaoPorSlug(post.orgao) : null;
   const estado = nomeEstado(post.uf);
   const relacionados = await lerRelacionados(post);
+  const faq = perguntasDoPost(post.corpo);
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
@@ -73,7 +81,16 @@ export default async function PaginaPost({ params }: { params: Promise<{ slug: s
             atualizadoEm: post.atualizadoEm,
             imagem: post.capaUrl,
             estado,
+            orgao: orgao?.curto ?? null,
           }),
+          trilha([
+            { nome: "Clube Forense", url: baseDoSite() },
+            { nome: "Blog", url: `${baseDoSite()}/blog` },
+            { nome: nomeCategoria(post.categoria), url: `${baseDoSite()}/blog?categoria=${post.categoria}` },
+            { nome: post.titulo, url: urlDoPost(post.slug) },
+          ]),
+          // Perguntas escritas no próprio post (## Perguntas frequentes).
+          ...(faq.length ? [perguntas(faq)] : []),
         )}
       />
       <nav className="mb-6 text-xs font-semibold text-gray-500">

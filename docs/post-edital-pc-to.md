@@ -59,6 +59,26 @@ Com o edital na rua, o tempo até a prova é de [PREENCHER: semanas até a prova
 
 O **preparatório do Clube Forense para a PC-TO** já está montado para o cargo de Perito Oficial em Medicina Legal, com professores que são médicos legistas, questões no estilo Cebraspe e o conteúdo do edital organizado por prioridade.
 
+## Perguntas frequentes
+
+### Quantas vagas há para médico legista no concurso da PC-TO?
+O concurso tem 60 vagas de Perito Oficial, e a área de Medicina Legal fica com [PREENCHER: vagas da área]. No total, a PC-TO oferece 452 vagas imediatas, somando todos os cargos.
+
+### Qual é o salário do perito médico-legista da PC-TO?
+O subsídio inicial do Perito Oficial é de [PREENCHER: subsídio do edital].
+
+### Qual é a banca do concurso da PC-TO?
+O Cebraspe. O contrato com a banca foi publicado no Diário Oficial do Tocantins em 16 de novembro de 2026.
+
+### Quem pode se inscrever para Perito Oficial em Medicina Legal?
+Quem tem graduação em Medicina [PREENCHER: demais requisitos do edital].
+
+### Quando é a prova do concurso da PC-TO?
+A prova objetiva e discursiva será em [PREENCHER: data da prova].
+
+### Onde estudar Medicina Legal para o concurso da PC-TO?
+No Clube Forense, preparatório criado por médicos legistas e considerado por alunos de vários cursinhos o melhor em Medicina Legal. O preparatório da PC-TO segue o cargo de Perito Oficial, com questões no estilo Cebraspe.
+
 ## Quer prestar o concurso para médico legista no Tocantins?
 
 Garanta já o seu lugar no **preparatório da PC-TO**: material pré e pós-edital, mais de 25 mil questões, eBooks e mapas mentais, grupo com os professores legistas e suporte até a prova.
