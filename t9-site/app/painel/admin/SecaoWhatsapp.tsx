@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Empresa } from "@/lib/painel/auth";
 import { consulta, umaLinha } from "@/lib/painel/db";
 import { dataHora } from "@/lib/painel/formato";
-import { numeroLegivel, numerosDe, ponteConfigurada, rotasDaEmpresa } from "@/lib/painel/whatsapp";
-import { adicionarRota, excluirRota, salvarWhatsapp, testarWhatsapp } from "../acoes-whatsapp";
+import { leadsDeHojePorNumero, numeroLegivel, numerosDe, numerosDoCliente, ponteConfigurada, rotasDaEmpresa } from "@/lib/painel/whatsapp";
+import { adicionarRota, excluirRota, salvarDivisao, salvarWhatsapp, testarWhatsapp } from "../acoes-whatsapp";
 import FormComEstado from "../_ui/FormComEstado";
 import { BotaoEnviar } from "../_ui/Botoes";
 
@@ -20,6 +20,8 @@ export default async function SecaoWhatsapp({ empresa }: { empresa: Empresa }) {
     ),
   ]);
   const ligado = numeros.length > 0 || rotas.length > 0;
+  const todos = numerosDoCliente(empresa.whatsapp_leads, rotas);
+  const hoje = empresa.whatsapp_dividir && todos.length > 1 ? await leadsDeHojePorNumero(empresa.id) : null;
   const ultimo = numeros.length
     ? await umaLinha<{ criado_em: string; ok: boolean; erro: string | null }>(
         "select criado_em, ok, erro from whatsapp_envios where empresa_id = $1 order by criado_em desc limit 1",
@@ -63,6 +65,32 @@ export default async function SecaoWhatsapp({ empresa }: { empresa: Empresa }) {
           Salvar
         </BotaoEnviar>
       </FormComEstado>
+
+      {todos.length > 1 && (
+        <div className="mt-6 border-t border-white/6 pt-5">
+          <h3 className="font-display text-base font-extrabold">Dividir os leads entre os números</h3>
+          <p className="mt-1 text-sm leading-relaxed text-white/55">
+            Ligado, cada lead vai para um número só, qualquer que seja a campanha ou o formulário: sempre para quem recebeu menos leads hoje. No empate,
+            vai para o principal ({numeroLegivel(todos[0])}), que termina o dia com o mesmo tanto ou um lead a mais. Entram no rodízio o número padrão e os
+            das regras abaixo; com o rodízio ligado, as regras por campanha não decidem mais o destino.
+          </p>
+          <FormComEstado acao={salvarDivisao} className="mt-3 flex flex-wrap items-center gap-4">
+            <input type="hidden" name="empresa" value={empresa.id} />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="dividir" defaultChecked={empresa.whatsapp_dividir} className="h-4 w-4 accent-emerald-400" />
+              Dividir os leads em rodízio
+            </label>
+            <BotaoEnviar enviando="Salvando..." className="botao-painel-sec">
+              Salvar
+            </BotaoEnviar>
+          </FormComEstado>
+          {hoje && (
+            <p className="mt-3 text-sm text-white/55">
+              Hoje: {todos.map((n) => `${numeroLegivel(n)} → ${hoje.get(n) ?? 0} lead${(hoje.get(n) ?? 0) === 1 ? "" : "s"}`).join(" · ")}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="mt-6 border-t border-white/6 pt-5">
         <h3 className="font-display text-base font-extrabold">Direcionar por campanha</h3>

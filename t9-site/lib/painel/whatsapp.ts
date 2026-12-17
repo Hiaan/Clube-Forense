@@ -135,10 +135,36 @@ export function numerosParaLead(padrao: string | null, rotas: RotaWhatsapp[], ca
   return casadas.length ? [...new Set(casadas.flatMap((r) => numerosDe(r.numeros)))] : numerosDe(padrao);
 }
 
+/** Todos os números do cliente, o principal (primeiro do padrão) na frente: padrão e depois as regras. */
+export const numerosDoCliente = (padrao: string | null, rotas: RotaWhatsapp[]) => [...new Set([...numerosDe(padrao), ...rotas.flatMap((r) => numerosDe(r.numeros))])];
+
 /** Todos os números que recebem leads do cliente (padrão e regras), para o teste. */
 export async function todosOsNumeros(empresa: EmpresaAviso) {
-  const rotas = await rotasDaEmpresa(empresa.id);
-  return [...new Set([...numerosDe(empresa.whatsapp_leads), ...rotas.flatMap((r) => numerosDe(r.numeros))])];
+  return numerosDoCliente(empresa.whatsapp_leads, await rotasDaEmpresa(empresa.id));
+}
+
+/** Quantos leads cada número recebeu hoje (horário de Brasília), para o rodízio. */
+export async function leadsDeHojePorNumero(empresaId: number) {
+  const linhas = await consulta<{ numero: string; n: number }>(
+    `select regexp_replace(numero, '[^0-9]', '', 'g') as numero, count(distinct lead_id)::int as n from whatsapp_envios
+      where empresa_id = $1 and ok and lead_id is not null
+        and criado_em >= (date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo')
+      group by 1`,
+    [empresaId],
+  );
+  return new Map(linhas.map((l) => [l.numero, l.n]));
+}
+
+/**
+ * Rodízio: a ordem em que se tenta cada número para o próximo lead. Primeiro o que recebeu menos
+ * leads hoje; no empate, a ordem da lista, e o principal é o primeiro. Assim, no fim do dia, o
+ * principal fica com o mesmo tanto ou um lead a mais que os outros.
+ */
+export function ordemDoRodizio(numeros: string[], contagem: Map<string, number>) {
+  return numeros
+    .map((n, i) => ({ n, i, c: contagem.get(n) ?? 0 }))
+    .sort((a, b) => a.c - b.c || a.i - b.i)
+    .map((x) => x.n);
 }
 
 /** Monta o aviso. Respostas que são horários (a Meta manda em UTC ou GMT-x) saem no horário da Flórida. */
@@ -169,9 +195,16 @@ export function mensagemDoLead(empresa: string, lead: LeadParaAviso) {
  */
 export async function avisarLeadsNovos(empresaId: number) {
   if (!ponteConfigurada()) return { enviados: 0 };
-  const empresa = await umaLinha<{ nome: string; whatsapp_leads: string | null }>("select nome, whatsapp_leads from empresas where id = $1", [empresaId]);
+  const empresa = await umaLinha<{ nome: string; whatsapp_leads: string | null; whatsapp_dividir: boolean }>(
+    "select nome, whatsapp_leads, whatsapp_dividir from empresas where id = $1",
+    [empresaId],
+  );
   const rotas = await rotasDaEmpresa(empresaId);
   if (!empresa || (!numerosDe(empresa.whatsapp_leads).length && !rotas.length)) return { enviados: 0 };
+  // Rodízio ligado e mais de um número: cada lead vai para um número só, o que recebeu menos hoje.
+  const todos = numerosDoCliente(empresa.whatsapp_leads, rotas);
+  const dividir = empresa.whatsapp_dividir && todos.length > 1;
+  const contagem = dividir ? await leadsDeHojePorNumero(empresaId) : new Map<string, number>();
 
   // Reserva os leads antes de enviar (o webhook e a sincronização podem rodar juntos): cada um sai uma vez só.
   const leads = await consulta<LeadParaAviso>(
@@ -191,11 +224,17 @@ export async function avisarLeadsNovos(empresaId: number) {
     let algum = false;
     if (!foraDoAr) {
       const texto = mensagemDoLead(empresa.nome, lead);
-      for (const numero of numerosParaLead(empresa.whatsapp_leads, rotas, lead.campanha)) {
+      const destinos = dividir ? ordemDoRodizio(todos, contagem) : numerosParaLead(empresa.whatsapp_leads, rotas, lead.campanha);
+      for (const numero of destinos) {
         try {
           await enviarWhatsapp(numero, texto);
           algum = true;
           await consulta("insert into whatsapp_envios (empresa_id, lead_id, numero, ok) values ($1, $2, $3, true)", [empresaId, lead.id, numero]);
+          // No rodízio, um número basta; se este falhar, o lead tenta o próximo da fila.
+          if (dividir) {
+            contagem.set(numero, (contagem.get(numero) ?? 0) + 1);
+            break;
+          }
         } catch (erro) {
           const mensagem = erro instanceof Error ? erro.message : String(erro);
           await consulta("insert into whatsapp_envios (empresa_id, lead_id, numero, ok, erro) values ($1, $2, $3, false, $4)", [empresaId, lead.id, numero, mensagem.slice(0, 300)]);
@@ -238,6 +277,9 @@ export async function enviarTeste(empresa: EmpresaAviso) {
  */
 export async function enviarLead(empresa: EmpresaAviso, leadId?: number) {
   const rotas = await rotasDaEmpresa(empresa.id);
+  const config = await umaLinha<{ whatsapp_dividir: boolean }>("select whatsapp_dividir from empresas where id = $1", [empresa.id]);
+  const todos = numerosDoCliente(empresa.whatsapp_leads, rotas);
+  const dividir = Boolean(config?.whatsapp_dividir) && todos.length > 1;
   const lead = await umaLinha<LeadParaAviso & { recebido_em: string }>(
     leadId
       ? "select id, nome, email, whatsapp, campanha, dados, recebido_em from leads where empresa_id = $1 and id = $2"
@@ -245,6 +287,7 @@ export async function enviarLead(empresa: EmpresaAviso, leadId?: number) {
           where empresa_id = $1 and meta_lead_id is not null order by recebido_em desc limit 1`,
     leadId ? [empresa.id, leadId] : [empresa.id],
   );
+  if (lead && dividir) return enviarLeadNoRodizio(empresa, lead, todos);
   const numeros = lead ? numerosParaLead(empresa.whatsapp_leads, rotas, lead.campanha) : numerosDe(empresa.whatsapp_leads);
   if (!lead || !numeros.length) return { numeros, lead: null, erros: [] as string[] };
   const texto = mensagemDoLead(empresa.nome, lead);
@@ -261,6 +304,30 @@ export async function enviarLead(empresa: EmpresaAviso, leadId?: number) {
   }
   if (erros.length < numeros.length) await consulta("update leads set whatsapp_avisado_em = coalesce(whatsapp_avisado_em, now()) where id = $1", [lead.id]);
   return { numeros, lead: { nome: lead.nome, recebido_em: lead.recebido_em, campanha: lead.campanha }, erros };
+}
+
+/**
+ * Reenvio com o rodízio ligado: o lead volta para o número que já o recebeu; se ainda não saiu,
+ * vai para o número com menos leads hoje (e, se esse falhar, para o próximo).
+ */
+async function enviarLeadNoRodizio(empresa: EmpresaAviso, lead: LeadParaAviso & { recebido_em: string }, todos: string[]) {
+  const ja = await consulta<{ numero: string }>("select distinct regexp_replace(numero, '[^0-9]', '', 'g') as numero from whatsapp_envios where lead_id = $1 and ok", [lead.id]);
+  const fila = ja.length ? ja.map((j) => j.numero) : ordemDoRodizio(todos, await leadsDeHojePorNumero(empresa.id));
+  const texto = mensagemDoLead(empresa.nome, lead);
+  const erros: string[] = [];
+  for (const n of fila) {
+    try {
+      await enviarWhatsapp(n, texto);
+      await consulta("insert into whatsapp_envios (empresa_id, lead_id, numero, ok) values ($1, $2, $3, true)", [empresa.id, lead.id, n]);
+      await consulta("update leads set whatsapp_avisado_em = coalesce(whatsapp_avisado_em, now()) where id = $1", [lead.id]);
+      return { numeros: [n], lead: { nome: lead.nome, recebido_em: lead.recebido_em, campanha: lead.campanha }, erros: [] as string[] };
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e);
+      erros.push(`${numeroLegivel(n)}: ${motivo}`);
+      await consulta("insert into whatsapp_envios (empresa_id, lead_id, numero, ok, erro) values ($1, $2, $3, false, $4)", [empresa.id, lead.id, n, motivo.slice(0, 300)]);
+    }
+  }
+  return { numeros: fila, lead: { nome: lead.nome, recebido_em: lead.recebido_em, campanha: lead.campanha }, erros };
 }
 
 /** Manda todos os leads de hoje (horário de Brasília) que ainda não saíram com sucesso para o WhatsApp do cliente. */

@@ -142,6 +142,21 @@ export async function importarCsvLeads(_: Estado, f: FormData): Promise<Estado> 
 
 // ---------- Leads por campanha ----------
 
+/** Liga ou desliga o rodízio: cada lead vai para um número só, alternando entre todos os números do cliente. */
+export async function salvarDivisao(_: Estado, f: FormData): Promise<Estado> {
+  const r = await empresaDaEquipe(f);
+  if (!r) return falha("Cliente não encontrado.");
+  const ligar = f.get("dividir") === "on";
+  await consulta("update empresas set whatsapp_dividir = $2 where id = $1", [r.empresa.id, ligar]);
+  await registrar(r.u.id, r.empresa.id, ligar ? "whatsapp.dividir" : "whatsapp.dividir-desligar");
+  revalidatePath("/painel", "layout");
+  return sucesso(
+    ligar
+      ? "Pronto: cada lead novo vai para um número só, alternando entre eles. No empate, o principal recebe."
+      : "Rodízio desligado: os leads voltam a seguir o número padrão e as regras por campanha.",
+  );
+}
+
 export async function adicionarRota(_: Estado, f: FormData): Promise<Estado> {
   const r = await empresaDaEquipe(f);
   if (!r) return falha("Cliente não encontrado.");

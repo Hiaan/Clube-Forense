@@ -444,6 +444,8 @@ const ESQUEMA = [
     numeros text not null,
     criado_em timestamptz not null default now()
   )`,
+  // Rodízio: cada lead vai para um número só, o que recebeu menos leads hoje (empate fica com o principal).
+  `alter table empresas add column if not exists whatsapp_dividir boolean not null default false`,
   `create index if not exists leads_contato_auto on leads (empresa_id, recebido_em) where contato_auto_em is null`,
   `create index if not exists crm_eventos_pendentes on crm_eventos (empresa_id, criado_em) where enviado_em is null`,
 ];

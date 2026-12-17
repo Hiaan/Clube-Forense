@@ -47,6 +47,8 @@ export type Empresa = {
   eduzz_ultimo_evento: string | null;
   /** Números (separados por vírgula) que recebem cada lead novo no WhatsApp. */
   whatsapp_leads: string | null;
+  /** Divide os leads entre os números (rodízio) em vez de mandar cada um para todos. */
+  whatsapp_dividir: boolean;
   /** Quanto o cliente paga à T9 por mês, na moeda `mensalidade_moeda` (BRL se vazio). */
   mensalidade: number | null;
   mensalidade_moeda: string | null;
