@@ -638,6 +638,10 @@ function GraficoPrincipal({
             <dd className="text-right text-[var(--ink)]">{BRL0.format(m.gasto)}</dd>
             <dt>Faturamento</dt>
             <dd className="text-right text-[var(--ink)]">{m.vendas ? BRL0.format(m.vendas.bruto) : "—"}</dd>
+            <dt>Lucro</dt>
+            <dd className={`text-right font-semibold ${m.vendas && m.vendas.bruto - m.gasto < 0 ? "text-rose-500" : "text-emerald-500"}`}>
+              {m.vendas ? BRL0.format(m.vendas.bruto - m.gasto) : "—"}
+            </dd>
             <dt>ROAS</dt>
             <dd className="text-right font-semibold text-[var(--ink)]">{m.vendas ? fx(m.vendas.bruto / m.gasto) : "—"}</dd>
             <dt>Vendas Eduzz</dt>
@@ -674,6 +678,9 @@ function resumo(meses: Mes[]) {
     bruto,
     faturas,
     roas: gastoComVendas ? bruto / gastoComVendas : 0,
+    // Faturamento menos o investimento em anúncios, nos meses com vendas (o
+    // mesmo recorte do ROAS). Não desconta taxa, imposto nem outros custos.
+    lucro: bruto - gastoComVendas,
     cpc: cliques ? gasto / cliques : 0,
     ctr: impr ? (cliques / impr) * 100 : 0,
     cliques,
@@ -827,6 +834,13 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
         serie={r.comVendas.map((m) => m.vendas!.bruto)}
       />
       <Kpi rotulo="ROAS" valor={r.roas} formato={fx} rodape={r.comVendas.length < meses.length ? "só meses com vendas da Eduzz" : "faturamento ÷ investimento"} serie={r.comVendas.map((m) => m.vendas!.bruto / m.gasto)} destaque />
+      <Kpi
+        rotulo="Lucro (fat. − invest.)"
+        valor={r.lucro}
+        formato={(v) => BRL0.format(v)}
+        rodape={r.comVendas.length < meses.length ? "faturamento − investimento, meses com vendas" : "faturamento − investimento em anúncios"}
+        serie={r.comVendas.map((m) => m.vendas!.bruto - m.gasto)}
+      />
       <Kpi
         rotulo="Vendas Eduzz"
         valor={r.faturas}
@@ -1010,6 +1024,13 @@ export default function RelatorioInterativo({ dados }: { dados: Dados }) {
             {[
               { r: "Investimento", v: BRL0.format(mes.gasto), d: <Delta atual={mes.gasto} anterior={anterior?.gasto} neutro /> },
               { r: "Faturamento", v: mes.vendas ? BRL0.format(mes.vendas.bruto) : "—", d: mes.vendas ? <Delta atual={mes.vendas.bruto} anterior={anterior?.vendas?.bruto} /> : null },
+              {
+                r: "Lucro (fat. − invest.)",
+                v: mes.vendas ? BRL0.format(mes.vendas.bruto - mes.gasto) : "—",
+                d: mes.vendas && anterior?.vendas ? (
+                  <Delta atual={mes.vendas.bruto - mes.gasto} anterior={anterior.vendas.bruto - anterior.gasto} />
+                ) : null,
+              },
               { r: "ROAS", v: roasSel ? fx(roasSel) : "—", d: roasSel ? <Delta atual={roasSel} anterior={roasAnt} /> : null },
               { r: "Vendas Eduzz", v: mes.vendas ? String(mes.vendas.faturas) : "—", d: mes.vendas ? <Delta atual={mes.vendas.faturas} anterior={anterior?.vendas?.faturas} /> : null },
               { r: "CPC", v: BRL.format(mes.cpc), d: <Delta atual={mes.cpc} anterior={anterior?.cpc} inverso /> },
