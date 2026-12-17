@@ -5,7 +5,7 @@ import { gravarPost, lerPorId } from "../../lib/postsRepo";
 
 export const dynamic = "force-dynamic";
 
-const HASH = "bd72622297d750f10084f760159b17c167ae5c183d69b28c9af20f8089bc8c73";
+const HASH = "898cea0faabd228a0d325d26751f8bb4f1f12a89ee42fb0e8525f456fade2032";
 
 export async function POST(request: Request): Promise<Response> {
   const chave = request.headers.get("x-chave") ?? "";
