@@ -177,3 +177,9 @@ html:has(.cursor-lupa, .fita-zebrada)::-webkit-scrollbar-thumb:hover {
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   transform-origin: 0 50%;
 }
+
+/* Relatório de anúncios: entrada dos slides no modo apresentação */
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
