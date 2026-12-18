@@ -9,6 +9,7 @@
 //   que seja o Pix (Clube ou Clarear).
 // - Repasses da Clarear para o Clube não são custo: só mostram a parte dela.
 // - Quando só um lado tem comprovante, o outro é estimado pela divisão 60/40.
+// - A taxa da plataforma de vendas (Eduzz ~4%, Appmax 2% desde 28/11) é custo.
 
 import { useMemo, useState, type ReactNode } from "react";
 import type { CategoriaCusto, Financeiro } from "../../../lib/financeiroRepo";
@@ -25,6 +26,15 @@ export interface MesAnuncios {
 /** O Meta passou a cobrar impostos por fora em 2026 (“cerca de 12% a 13%”). As faturas de set e out batem com 12%. */
 const IMPOSTO_META = 0.12;
 
+/**
+ * Taxa da plataforma de vendas, descontada do faturamento: cerca de 4% na Eduzz
+ * e 2% na Appmax, que passou a vender a partir de 28/11/2026. O faturamento do
+ * relatório é o da Eduzz, então os meses com dado pagam 4%.
+ */
+function taxaDeVendas(chave: string): number {
+  return chave >= "2026-12" ? 0.02 : 0.04;
+}
+
 const CATEGORIAS: { id: CategoriaCusto; rotulo: string; cor: string }[] = [
   { id: "cartao", rotulo: "Cartão Cora (anúncios)", cor: "#ffcd07" },
   { id: "metaPix", rotulo: "Meta por Pix", cor: "#f59e0b" },
@@ -32,6 +42,7 @@ const CATEGORIAS: { id: CategoriaCusto; rotulo: string; cor: string }[] = [
   { id: "eagle", rotulo: "Plataforma Eagle", cor: "#a855f7" },
   { id: "equipe", rotulo: "Professores e equipe", cor: "#22c55e" },
   { id: "panda", rotulo: "Panda Vídeo", cor: "#ef4444" },
+  { id: "taxaVendas", rotulo: "Taxa Eduzz/Appmax", cor: "#0ea5e9" },
   { id: "outros", rotulo: "Outros", cor: "#94a3b8" },
 ];
 
@@ -73,6 +84,17 @@ interface LinhaLucro {
   resultado: number;
 }
 
+/** Divisão do lucro entre os sócios: Clube 60%, Clarear 40%. */
+const PARTE_CLUBE = 0.6;
+
+function Divisao({ valor }: { valor: number }) {
+  return (
+    <span className="ml-1.5 text-xs text-[var(--muted)]">
+      (Clube {BRL0.format(valor * PARTE_CLUBE)} · Clarear {BRL0.format(valor * (1 - PARTE_CLUBE))})
+    </span>
+  );
+}
+
 type AbaLucro = "mensal" | "medias" | "margem" | "acumulado";
 const PCT = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
 
@@ -94,17 +116,26 @@ function AbasLucro({ linhas }: { linhas: LinhaLucro[] }) {
   const maxAbs = Math.max(1, ...linhas.map((l) => Math.abs(l.resultado)));
   const maxAcc = Math.max(1, ...acumulado.map((l) => Math.abs(l.acc)));
 
-  const barras = (valor: (l: LinhaLucro & { acc?: number }) => number, max: number, fmt: (v: number) => string, dados: (LinhaLucro & { acc?: number })[]) => (
+  const barras = (
+    valor: (l: LinhaLucro & { acc?: number }) => number,
+    max: number,
+    fmt: (v: number) => string,
+    dados: (LinhaLucro & { acc?: number })[],
+    divisao = false,
+  ) => (
     <div className="space-y-2">
       {dados.map((l) => {
         const v = valor(l);
         return (
-          <div key={l.chave} className="grid grid-cols-[3rem_minmax(0,1fr)_7.5rem] items-center gap-3 text-sm">
+          <div key={l.chave} className={`grid items-center gap-x-3 gap-y-0.5 text-sm ${divisao ? "grid-cols-[2.5rem_minmax(0,1fr)] sm:grid-cols-[3rem_minmax(0,1fr)_20rem]" : "grid-cols-[3rem_minmax(0,1fr)_7rem]"}`}>
             <span className="text-[var(--muted)]">{MES_CURTO[l.i]}</span>
             <div className="h-3 overflow-hidden rounded-full bg-[var(--soft)]">
               <div className={`h-full rounded-full ${v >= 0 ? "bg-emerald-500" : "bg-red-500"}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
             </div>
-            <span className={`text-right font-semibold tabular-nums ${v >= 0 ? "" : "text-red-500"}`}>{fmt(v)}</span>
+            <span className={`tabular-nums ${divisao ? "col-start-2 sm:col-start-auto sm:text-right" : "text-right"}`}>
+              <b className={v >= 0 ? "" : "text-red-500"}>{fmt(v)}</b>
+              {divisao && <Divisao valor={v} />}
+            </span>
           </div>
         );
       })}
@@ -140,12 +171,13 @@ function AbasLucro({ linhas }: { linhas: LinhaLucro[] }) {
         </div>
       </div>
 
-      {aba === "mensal" && barras((l) => l.resultado, maxAbs, (v) => BRL0.format(v), linhas)}
+      {aba === "mensal" && barras((l) => l.resultado, maxAbs, (v) => BRL0.format(v), linhas, true)}
 
       {aba === "medias" && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            ["Lucro médio mensal", BRL0.format(lucro / n), `${BRL0.format(lucro)} em ${n} meses`],
+            ["Lucro médio mensal", BRL0.format(lucro / n), `Clube ${BRL0.format((lucro / n) * PARTE_CLUBE)} · Clarear ${BRL0.format((lucro / n) * (1 - PARTE_CLUBE))}`],
+            ["Lucro no período", BRL0.format(lucro), `Clube ${BRL0.format(lucro * PARTE_CLUBE)} · Clarear ${BRL0.format(lucro * (1 - PARTE_CLUBE))}`],
             ["Faturamento médio mensal", BRL0.format(fat / n), ""],
             ["Custo médio mensal", BRL0.format(custo / n), ""],
             ["Margem média", PCT.format(fat ? lucro / fat : 0), "lucro ÷ faturamento no período"],
@@ -167,7 +199,7 @@ function AbasLucro({ linhas }: { linhas: LinhaLucro[] }) {
 
       {aba === "acumulado" && (
         <>
-          {barras((l) => l.acc ?? 0, maxAcc, (v) => BRL0.format(v), acumulado)}
+          {barras((l) => l.acc ?? 0, maxAcc, (v) => BRL0.format(v), acumulado, true)}
           <p className="mt-3 text-xs text-[var(--muted)]">Lucro somado desde janeiro, mês a mês.</p>
         </>
       )}
@@ -182,9 +214,10 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
     if (!fin) return [];
     return fin.meses.map((m, i) => {
       const a = anuncios.find((x) => x.chave === m.chave);
-      const total = soma(m.custos);
       const bruto = a?.bruto ?? null;
-      return { ...m, i, nome: a?.nome ?? m.chave, total, bruto, resultado: bruto == null ? null : bruto - total };
+      const custos = { ...m.custos, taxaVendas: bruto == null ? 0 : bruto * taxaDeVendas(m.chave) };
+      const total = soma(custos);
+      return { ...m, custos, i, nome: a?.nome ?? m.chave, total, bruto, resultado: bruto == null ? null : bruto - total };
     });
   }, [fin, anuncios]);
 
