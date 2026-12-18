@@ -53,7 +53,7 @@ export const CONCURSO_TO: ConcursoPreparatorio = {
   oferta: {
     subtitulo: "Tudo o que você leva para estudar para a PC-TO:",
     primeiroItem:
-      "Material pré-edital completo, com base nas principais matérias do último concurso",
+      "Material completo para o edital da PC-TO: o pré-edital e o pós-edital, sem custo extra",
     quadro: "preparatório PC-TO · médico legista",
   },
   schema: {
