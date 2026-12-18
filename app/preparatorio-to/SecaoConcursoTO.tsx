@@ -1,14 +1,14 @@
 // A ficha do concurso da PC-TO, no lugar da faixa de editais do preparatório
-// geral. Sem edital ainda, ela mostra o que já está definido (banca,
-// subsídio, etapas, cidades).
+// geral, com os dados do edital (banca, remuneração, inscrições, prova,
+// etapas e cidades).
 
 import { reaisComCentavos } from "../black/oferta";
 import { DADOS_TO } from "./dados";
 
 const NUMEROS = [
-  { valor: DADOS_TO.banca, rotulo: `banca definida em ${DADOS_TO.bancaDefinidaEm}` },
-  { valor: reaisComCentavos(DADOS_TO.subsidio), rotulo: "subsídio inicial do perito oficial" },
-  { valor: "Em breve", rotulo: "edital: o próximo passo" },
+  { valor: reaisComCentavos(DADOS_TO.subsidio), rotulo: "remuneração inicial do perito oficial" },
+  { valor: DADOS_TO.inscricoes, rotulo: `inscrições no ${DADOS_TO.banca} · taxa ${DADOS_TO.taxa}` },
+  { valor: DADOS_TO.provaEm, rotulo: "provas objetivas e discursiva" },
 ];
 
 export default function SecaoConcursoTO() {
@@ -30,7 +30,7 @@ export default function SecaoConcursoTO() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="card-white p-6">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#b38f00]">
-            as etapas previstas
+            as etapas do edital
           </p>
           <ol className="mt-4 space-y-2.5">
             {DADOS_TO.etapas.map((e, i) => (
@@ -43,8 +43,8 @@ export default function SecaoConcursoTO() {
             ))}
           </ol>
           <p className="mt-4 text-xs leading-relaxed text-gray-500">
-            A primeira etapa deve ser aplicada em {DADOS_TO.cidadesPrimeiraEtapa};
-            as demais, em Palmas. O último concurso com vagas de médico legista
+            As provas objetivas e a discursiva são aplicadas em {DADOS_TO.cidadesPrimeiraEtapa};
+            as demais fases, em Palmas. O último concurso com vagas de médico legista
             na PC-TO foi em {DADOS_TO.ultimoConcurso}.
           </p>
         </div>
@@ -54,14 +54,14 @@ export default function SecaoConcursoTO() {
             o estilo da banca
           </p>
           <p className="mt-3 text-lg font-black leading-snug text-gray-900">
-            Cebraspe pede treino no formato da banca, não só conteúdo
+            Medicina Legal decide a prova
           </p>
           <p className="mt-3 text-sm leading-relaxed text-gray-600">
-            A Cebraspe costuma cobrar questões de certo ou errado em que a
-            resposta errada desconta ponto. Nesse formato, saber medicina legal
-            pela metade custa caro: é o domínio do conteúdo, treinado em
-            questões, que separa quem marca com segurança de quem deixa em
-            branco.
+            São 80 questões de múltipla escolha, sem desconto por erro, e 50
+            delas são de Medicina Legal, assim como as duas questões da
+            discursiva: mais de 70% da nota da primeira etapa. É o domínio do
+            conteúdo, treinado em questões no estilo Cebraspe, que separa os
+            aprovados.
           </p>
         </div>
       </div>

@@ -102,7 +102,7 @@ export async function GET() {
     "",
     `- Preparatório Aprova Legista (qualquer concurso de médico legista): ${reais(PRECO_CHEIO)}, ${reais(PRECO_BLACK)} na Black Friday. ${SITE}/preparatorio`,
     `- Preparatório PC-AC (perito médico-legista da Polícia Civil do Acre): edital publicado em 06/11/2026, banca ${EDITAL_AC.banca}, salário inicial de ${reaisComCentavos(EDITAL_AC.salario)}, prova em ${EDITAL_AC.dataProva}. ${SITE}/preparatorio-ac`,
-    `- Preparatório PC-TO (médico legista da Polícia Civil do Tocantins): banca ${DADOS_TO.banca} definida em ${DADOS_TO.bancaDefinidaEm}, edital em breve, subsídio inicial do perito oficial de ${reaisComCentavos(DADOS_TO.subsidio)}. ${SITE}/preparatorio-to`,
+    `- Preparatório PC-TO (médico legista da Polícia Civil do Tocantins): edital ${DADOS_TO.banca} publicado em ${DADOS_TO.editalEm}, inscrições de ${DADOS_TO.inscricoes}, provas em ${DADOS_TO.provaEm}, remuneração inicial do perito oficial de ${reaisComCentavos(DADOS_TO.subsidio)}. ${SITE}/preparatorio-to`,
     "",
     "### Preparatório por estado",
     "",
