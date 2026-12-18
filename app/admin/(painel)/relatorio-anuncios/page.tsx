@@ -1,5 +1,8 @@
-// Relatório de anúncios 2026: mês a mês da conta de anúncios do Meta cruzado
-// com as vendas da Eduzz, em versão interativa para apresentar.
+// Relatório financeiro 2026, em duas guias:
+// - Anúncios: mês a mês da conta de anúncios do Meta cruzado com as vendas da
+//   Eduzz, em versão interativa para apresentar.
+// - Custos: o que saiu do caixa no ano (lib/financeiroRepo.ts), contra o
+//   faturamento e contra o gasto do Gerenciador.
 //
 // É uma foto, não um painel ao vivo: os números foram tirados do Gerenciador de
 // Anúncios em 16/12/2026 e da Eduzz em 17/12/2026 e ficam em
@@ -8,9 +11,12 @@
 
 import dados from "../../../lib/relatorioAnuncios2026.json";
 import { linksDoRelatorio } from "../../../lib/linksAnuncios";
+import { lerFinanceiro } from "../../../lib/financeiroRepo";
 import RelatorioInterativo, { type Anuncio, type Dados } from "./RelatorioInterativo";
+import GuiasRelatorio from "./GuiasRelatorio";
+import PainelFinanceiro from "./PainelFinanceiro";
 
-export const metadata = { title: "Relatório de anúncios 2026 · Painel" };
+export const metadata = { title: "Relatório financeiro 2026 · Painel" };
 
 // O link de cada anúncio vem da Meta na hora (guardado por um dia).
 export const maxDuration = 60;
@@ -20,7 +26,7 @@ export default async function RelatorioAnunciosPage() {
   const cards = base.meses.flatMap((m) =>
     [...m.principais, ...(m.melhores ?? [])].map((a) => ({ mes: m.chave, nome: a.nome, gasto: a.gasto })),
   );
-  const links = await linksDoRelatorio(cards);
+  const [links, fin] = await Promise.all([linksDoRelatorio(cards), lerFinanceiro()]);
   const comLink = (mes: string) => (a: Anuncio): Anuncio => ({
     ...a,
     link: links[`${mes}|${a.nome}|${a.gasto}`] ?? undefined,
@@ -35,7 +41,15 @@ export default async function RelatorioAnunciosPage() {
   };
   return (
     <div className="mx-auto max-w-7xl">
-      <RelatorioInterativo dados={enriquecido} />
+      <GuiasRelatorio
+        anuncios={<RelatorioInterativo dados={enriquecido} />}
+        custos={
+          <PainelFinanceiro
+            fin={fin}
+            anuncios={base.meses.map((m) => ({ chave: m.chave, nome: m.nome, gasto: m.gasto, bruto: m.vendas?.bruto ?? null }))}
+          />
+        }
+      />
     </div>
   );
 }
