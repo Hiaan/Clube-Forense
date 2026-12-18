@@ -5,7 +5,7 @@
 //
 // Regras de quem conta (combinadas com o Hian):
 // - Conta tudo que o Clube paga a terceiros (Eagle, equipe, fatura do cartão Cora).
-// - Meta, Google, Panda, o programador e a Antônia contam inteiros, de quem quer
+// - Meta, Google, Panda, o cartão da Clarear (ferramentas), o programador e a Antônia contam inteiros, de quem quer
 //   que seja o Pix (Clube ou Clarear).
 // - Repasses da Clarear para o Clube não são custo: só mostram a parte dela.
 // - Quando só um lado tem comprovante, o outro é estimado pela divisão 60/40.
@@ -42,6 +42,7 @@ const CATEGORIAS: { id: CategoriaCusto; rotulo: string; cor: string }[] = [
   { id: "eagle", rotulo: "Plataforma Eagle", cor: "#a855f7" },
   { id: "equipe", rotulo: "Professores e equipe", cor: "#22c55e" },
   { id: "panda", rotulo: "Panda Vídeo", cor: "#ef4444" },
+  { id: "ferramentas", rotulo: "Ferramentas (cartão da Clarear)", cor: "#14b8a6" },
   { id: "taxaVendas", rotulo: "Taxa Eduzz/Appmax", cor: "#0ea5e9" },
   { id: "reembolsos", rotulo: "Reembolsos por fora", cor: "#64748b" },
   { id: "outros", rotulo: "Outros", cor: "#94a3b8" },

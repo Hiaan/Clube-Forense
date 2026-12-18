@@ -9,7 +9,7 @@ import { bancoConfigurado, garantirEsquema, sql } from "./db";
 export const CHAVE_FINANCEIRO = "financeiro-2026";
 
 /** Categorias de custo somadas em cada mês. */
-export type CategoriaCusto = "cartao" | "eagle" | "equipe" | "metaPix" | "googlePix" | "panda" | "taxaVendas" | "reembolsos" | "outros";
+export type CategoriaCusto = "cartao" | "eagle" | "equipe" | "metaPix" | "googlePix" | "panda" | "ferramentas" | "taxaVendas" | "reembolsos" | "outros";
 
 export interface MesFinanceiro {
   chave: string; // "2026-01"
