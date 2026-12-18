@@ -43,6 +43,7 @@ const CATEGORIAS: { id: CategoriaCusto; rotulo: string; cor: string }[] = [
   { id: "equipe", rotulo: "Professores e equipe", cor: "#22c55e" },
   { id: "panda", rotulo: "Panda Vídeo", cor: "#ef4444" },
   { id: "taxaVendas", rotulo: "Taxa Eduzz/Appmax", cor: "#0ea5e9" },
+  { id: "reembolsos", rotulo: "Reembolsos por fora", cor: "#64748b" },
   { id: "outros", rotulo: "Outros", cor: "#94a3b8" },
 ];
 
