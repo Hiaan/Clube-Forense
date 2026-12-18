@@ -1,6 +1,6 @@
 "use client";
 
-// Guia "Custos" do relatório financeiro: o que saiu do caixa mês a mês, contra o
+// Guia "Faturamento e lucro" do relatório financeiro: o que saiu do caixa mês a mês, contra o
 // faturamento da Eduzz e contra o gasto que o Gerenciador de Anúncios mostra.
 //
 // Regras de quem conta (combinadas com o Hian):
@@ -100,7 +100,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
   if (!fin) {
     return (
       <Cartao>
-        <Titulo sub="Os custos do ano ainda não foram carregados no banco.">Custos</Titulo>
+        <Titulo sub="Os custos do ano ainda não foram carregados no banco.">Faturamento e lucro</Titulo>
       </Cartao>
     );
   }
@@ -120,7 +120,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
         <Kpi rotulo="Faturamento Eduzz" valor={BRL0.format(fat)} rodape={`${mesesComFat} meses com vendas`} />
         <Kpi rotulo="Custo total" valor={BRL0.format(custo)} rodape="tudo o que saiu, Clube e Clarear" />
         <Kpi
-          rotulo="Resultado"
+          rotulo="Lucro"
           valor={BRL0.format(fat - custoComFat)}
           rodape="faturamento − custos dos mesmos meses"
           tom={fat - custoComFat >= 0 ? "bom" : "ruim"}
@@ -183,7 +183,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
                   <span className="text-[var(--muted)]">Repasses da Clarear: <span className="tabular-nums">{BRL0.format(l.repasses)}</span></span>
                   {l.resultado != null && (
                     <span>
-                      Resultado: <b className={`tabular-nums ${l.resultado >= 0 ? "text-emerald-500" : "text-red-500"}`}>{BRL0.format(l.resultado)}</b>
+                      Lucro: <b className={`tabular-nums ${l.resultado >= 0 ? "text-emerald-500" : "text-red-500"}`}>{BRL0.format(l.resultado)}</b>
                     </span>
                   )}
                 </div>
@@ -263,7 +263,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
                 ))}
                 <th className="py-2 pr-3 text-right font-semibold">Total</th>
                 <th className="py-2 pr-3 text-right font-semibold">Faturamento</th>
-                <th className="py-2 pr-3 text-right font-semibold">Resultado</th>
+                <th className="py-2 pr-3 text-right font-semibold">Lucro</th>
                 <th className="py-2 text-right font-semibold">Repasses Clarear</th>
               </tr>
             </thead>

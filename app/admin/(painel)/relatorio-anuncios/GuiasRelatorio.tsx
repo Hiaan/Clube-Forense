@@ -1,7 +1,8 @@
 "use client";
 
-// As guias do relatório financeiro: "Anúncios" (o relatório interativo do Meta)
-// e "Custos" (o que saiu do caixa no ano). A guia aberta fica no endereço
+// As guias do relatório financeiro, lado a lado: "Investimento e retorno" (o
+// relatório interativo do tráfego no Meta) e "Faturamento e lucro" (o que entrou
+// e o que saiu do caixa no ano). A guia aberta fica no endereço
 // (#custos), para o link copiado abrir nela.
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -39,8 +40,8 @@ export default function GuiasRelatorio({ anuncios, custos }: { anuncios: ReactNo
         <div role="tablist" className="inline-flex rounded-xl bg-black/5 p-1 text-sm font-semibold">
           {(
             [
-              ["anuncios", "Anúncios"],
-              ["custos", "Custos"],
+              ["anuncios", "Investimento e retorno"],
+              ["custos", "Faturamento e lucro"],
             ] as const
           ).map(([id, rotulo]) => (
             <button
