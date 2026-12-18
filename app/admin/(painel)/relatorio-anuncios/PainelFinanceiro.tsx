@@ -64,6 +64,117 @@ function Kpi({ rotulo, valor, rodape, tom }: { rotulo: string; valor: string; ro
 
 const soma = (o: Partial<Record<CategoriaCusto, number>>) => Object.values(o).reduce<number>((s, v) => s + (v ?? 0), 0);
 
+interface LinhaLucro {
+  chave: string;
+  i: number;
+  nome: string;
+  bruto: number;
+  total: number;
+  resultado: number;
+}
+
+type AbaLucro = "mensal" | "medias" | "margem" | "acumulado";
+const PCT = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
+
+/** Abas do lucro: mês a mês, médias, margem e acumulado no ano. */
+function AbasLucro({ linhas }: { linhas: LinhaLucro[] }) {
+  const [aba, setAba] = useState<AbaLucro>("mensal");
+  if (linhas.length === 0) return null;
+  const n = linhas.length;
+  const fat = linhas.reduce((s, l) => s + l.bruto, 0);
+  const custo = linhas.reduce((s, l) => s + l.total, 0);
+  const lucro = fat - custo;
+  const melhor = linhas.reduce((a, b) => (b.resultado > a.resultado ? b : a));
+  const pior = linhas.reduce((a, b) => (b.resultado < a.resultado ? b : a));
+  const ordenados = [...linhas].map((l) => l.resultado).sort((a, b) => a - b);
+  const mediana = n % 2 ? ordenados[(n - 1) / 2] : (ordenados[n / 2 - 1] + ordenados[n / 2]) / 2;
+  const negativos = linhas.filter((l) => l.resultado < 0).length;
+  let acc = 0;
+  const acumulado = linhas.map((l) => ({ ...l, acc: (acc += l.resultado) }));
+  const maxAbs = Math.max(1, ...linhas.map((l) => Math.abs(l.resultado)));
+  const maxAcc = Math.max(1, ...acumulado.map((l) => Math.abs(l.acc)));
+
+  const barras = (valor: (l: LinhaLucro & { acc?: number }) => number, max: number, fmt: (v: number) => string, dados: (LinhaLucro & { acc?: number })[]) => (
+    <div className="space-y-2">
+      {dados.map((l) => {
+        const v = valor(l);
+        return (
+          <div key={l.chave} className="grid grid-cols-[3rem_minmax(0,1fr)_7.5rem] items-center gap-3 text-sm">
+            <span className="text-[var(--muted)]">{MES_CURTO[l.i]}</span>
+            <div className="h-3 overflow-hidden rounded-full bg-[var(--soft)]">
+              <div className={`h-full rounded-full ${v >= 0 ? "bg-emerald-500" : "bg-red-500"}`} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
+            </div>
+            <span className={`text-right font-semibold tabular-nums ${v >= 0 ? "" : "text-red-500"}`}>{fmt(v)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <Cartao>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">Lucro</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">Faturamento da Eduzz menos todos os custos do mês ({n} meses com vendas).</p>
+        </div>
+        <div role="tablist" className="inline-flex flex-wrap rounded-xl bg-[var(--soft)] p-1 text-sm font-semibold">
+          {(
+            [
+              ["mensal", "Lucro mensal"],
+              ["medias", "Médias"],
+              ["margem", "Margem"],
+              ["acumulado", "Acumulado"],
+            ] as const
+          ).map(([id, rotulo]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={aba === id}
+              onClick={() => setAba(id)}
+              className={`rounded-lg px-3 py-1.5 ${aba === id ? "bg-[var(--card)] text-[var(--ink)] shadow-sm" : "text-[var(--muted)]"}`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {aba === "mensal" && barras((l) => l.resultado, maxAbs, (v) => BRL0.format(v), linhas)}
+
+      {aba === "medias" && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ["Lucro médio mensal", BRL0.format(lucro / n), `${BRL0.format(lucro)} em ${n} meses`],
+            ["Faturamento médio mensal", BRL0.format(fat / n), ""],
+            ["Custo médio mensal", BRL0.format(custo / n), ""],
+            ["Margem média", PCT.format(fat ? lucro / fat : 0), "lucro ÷ faturamento no período"],
+            ["Lucro mediano", BRL0.format(mediana), "metade dos meses ficou acima disso"],
+            ["Melhor mês", `${melhor.nome}: ${BRL0.format(melhor.resultado)}`, `margem ${PCT.format(melhor.resultado / melhor.bruto)}`],
+            ["Pior mês", `${pior.nome}: ${BRL0.format(pior.resultado)}`, `margem ${PCT.format(pior.resultado / pior.bruto)}`],
+            ["Meses no prejuízo", String(negativos), negativos ? "custos acima do faturamento" : "todos os meses deram lucro"],
+          ].map(([r, v, sub]) => (
+            <div key={r} className="rounded-2xl bg-[var(--soft)] p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">{r}</p>
+              <p className="mt-1 text-xl font-semibold tabular-nums">{v}</p>
+              {sub && <p className="mt-0.5 text-xs text-[var(--muted)]">{sub}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {aba === "margem" && barras((l) => (l.bruto ? l.resultado / l.bruto : 0), 1, (v) => PCT.format(v), linhas)}
+
+      {aba === "acumulado" && (
+        <>
+          {barras((l) => l.acc ?? 0, maxAcc, (v) => BRL0.format(v), acumulado)}
+          <p className="mt-3 text-xs text-[var(--muted)]">Lucro somado desde janeiro, mês a mês.</p>
+        </>
+      )}
+    </Cartao>
+  );
+}
+
 export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | null; anuncios: MesAnuncios[] }) {
   const [aberto, setAberto] = useState<string | null>(null);
 
@@ -125,8 +236,10 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
           rodape="faturamento − custos dos mesmos meses"
           tom={fat - custoComFat >= 0 ? "bom" : "ruim"}
         />
-        <Kpi rotulo="Tráfego pago" valor={BRL0.format(trafegoPago)} rodape="Pix Meta e Google + faturas do cartão" />
+        <Kpi rotulo="Tráfego pago" valor={BRL0.format(trafegoPago)} rodape="já incluído no custo total" />
       </div>
+
+      <AbasLucro linhas={linhas.filter((l) => l.bruto != null && l.resultado != null) as LinhaLucro[]} />
 
       <Cartao>
         <Titulo sub="Barra clara: faturamento da Eduzz. Barra colorida: custos do mês, por categoria. Toque num mês para ver os números.">
