@@ -48,6 +48,7 @@ import BarraCompra from "./BarraCompra";
 import HeroPreparatorio from "./HeroPreparatorio";
 import DadosEstruturados from "../components/DadosEstruturados";
 import { curso, grafo, perguntas, professores } from "../lib/schema";
+import { ITENS_CAPA_GERAL, itensDaOferta } from "./checklist";
 import { perguntasDoPreparatorio } from "./faq";
 import {
   CHECKOUT,
@@ -278,11 +279,7 @@ export default async function PaginaPreparatorio({
             </>
           }
           subtitulo="Estude com professores que já são médicos legistas e impulsione seus estudos com o nosso preparatório."
-          itens={[
-            "Material pré-edital e atualização gratuita pós-edital",
-            "Professores médicos-legistas e +240 alunos aprovados",
-            "Aulas, questões, eBooks, mapas mentais e grupo com os professores",
-          ]}
+          itens={ITENS_CAPA_GERAL}
           rodape={
             black && (
               <p className="text-sm font-semibold text-white/60">
@@ -586,20 +583,7 @@ export default async function PaginaPreparatorio({
 
           <div className="mx-auto mt-10 max-w-xl overflow-hidden rounded-3xl border border-[#ffcd07]/30 bg-white/[0.03]">
             <ul className="grid gap-2.5 p-6 sm:p-8">
-              {[
-                c?.oferta.primeiroItem ??
-                  "Material pré-edital completo, com base nas principais matérias do último concurso",
-                "Acesso ao grupo de professores (médicos legistas) e alunos",
-                "Banco de questões exclusivo, com mais de 25 mil questões e filtro por edital",
-                "eBooks, PDFs e material de todas as matérias previstas para o edital",
-                "Suporte pós-prova, com auxílio na criação de recursos",
-                "Bônus: resumos ilustrados (mapas mentais), minigames, questões impressas comentadas e muito mais",
-                "Acesso garantido por 1 ano, ou até a sua prova, se ela for depois disso",
-                c
-                  ? "Pós-edital gratuito incluído"
-                  : "Pós-edital gratuito incluído, do concurso da sua escolha",
-                "Garantia incondicional de 7 dias",
-              ].map((t) => (
+              {itensDaOferta(c).map((t) => (
                 <li
                   key={t}
                   className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] px-4 py-3"
