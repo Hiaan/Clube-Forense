@@ -186,7 +186,11 @@ function Mapa() {
         </span>
         <select
           value={concurso}
-          onChange={(ev) => setConcurso(ev.target.value)}
+          onChange={(ev) => {
+            // No celular o toque no mapa deixa o foco no estado: a lista solta.
+            setFoco(null);
+            setConcurso(ev.target.value);
+          }}
           className="mt-2 w-full rounded-2xl border-2 border-[#c4e6ee]/40 bg-[#062733] px-4 py-4 text-lg font-bold text-white focus:border-white focus:outline-none"
         >
           <option value="" disabled>
