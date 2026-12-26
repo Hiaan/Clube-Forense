@@ -117,7 +117,11 @@ function numero(v: unknown): number | null {
 
 function dataIso(v: unknown): string | null {
   if (v == null || v === "") return null;
-  const d = new Date(String(v).replace(" ", "T"));
+  // A Appmax manda "2026-12-14 23:36:09", sem fuso, no horário de Brasília. Lido
+  // como UTC, o pagamento caía 3 h antes e não achava o clique que o gerou.
+  let t = String(v).trim().replace(" ", "T");
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(t)) t += "-03:00";
+  const d = new Date(t);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
