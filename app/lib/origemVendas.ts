@@ -234,6 +234,17 @@ export async function gravarVendaAppmax(v: VendaAppmax, bruto: unknown): Promise
         v.criadaEm ?? new Date().toISOString(), v.pagaEm, JSON.stringify(bruto),
       ],
     );
+    // Venda trazida à mão da plataforma de alunos (id "eagle-…") enquanto a
+    // Appmax não avisava: se o aviso verdadeiro chegar depois, ele a substitui.
+    if (v.clienteEmail && !v.id.startsWith("eagle-")) {
+      await sql().query(
+        `delete from vendas_appmax e using vendas_appmax a
+          where a.id = $1 and a.paga and e.id like 'eagle-%'
+            and lower(e.cliente_email) = lower($2)
+            and abs(extract(epoch from e.paga_em - coalesce(a.criada_em, a.paga_em))) < 172800`,
+        [v.id, v.clienteEmail],
+      );
+    }
     return true;
   } catch (e) {
     console.error("Falha ao gravar venda da Appmax:", e instanceof Error ? e.message : e);
