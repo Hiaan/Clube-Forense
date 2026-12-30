@@ -649,6 +649,25 @@ create table if not exists mentoria_espera (
 );
 `,
 
+  // Quem pediu entrada no grupo exclusivo do WhatsApp (/grupo-exclusivo), com o
+  // que declarou na verificação. Uma linha por e-mail; repetir atualiza.
+  `
+create table if not exists grupo_exclusivo (
+  id            bigserial primary key,
+  perfil        text not null,
+  nome          text not null,
+  email         text not null unique,
+  celular       text not null,
+  crm           text,
+  crm_uf        text,
+  faculdade     text,
+  periodo       text,
+  utm           jsonb,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+`,
+
   // Links de notícia cujo post foi apagado no painel. O robô não reabre pauta
   // para eles: sem isto, um post do robô apagado voltava na passada seguinte,
   // porque a notícia continua nos feeds e o índice único de fonte_url some
