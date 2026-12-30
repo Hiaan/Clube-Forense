@@ -317,6 +317,17 @@ export default function MapaConcursos({
 
   const [pedindoCadastro, setPedindoCadastro] = useState<string | null>(null);
 
+  // Os posts do blog mandam para /?uf=CE: o mapa abre naquele estado. Lido
+  // depois de montar, para a página continuar saindo igual do servidor. Só
+  // seleciona; o cadastro é pedido quando a pessoa clica, como sempre.
+  useEffect(() => {
+    const uf = new URLSearchParams(window.location.search).get("uf")?.toUpperCase();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (uf && estados.some((e) => e.uf === uf)) setUfSelecionada(uf);
+    // Só na chegada: depois disso quem manda é o clique.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const estadoBase = porUf.get(ufSelecionada);
   const detalheAtual = estadoBase?.detalhe ?? null;
   const sel = estadoBase && {

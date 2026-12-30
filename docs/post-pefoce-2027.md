@@ -4,7 +4,7 @@ O governador do Ceará, Elmano de Freitas, confirmou que a **Perícia Forense do
 
 É a Pefoce que contrata o **médico legista** no estado. O órgão é vinculado à Secretaria da Segurança Pública e Defesa Social (SSPDS) e reúne a medicina legal e a criminalística.
 
-**Apuração do Clube Forense:** segundo informações obtidas pela nossa equipe, a previsão é que este seja o **maior concurso de perícia do Ceará**. O governo ainda não divulgou o número de vagas, e esse dado não faz parte da entrevista do governador.
+**Apuração do Clube Forense:** segundo informações obtidas pela nossa equipe, a previsão é que este seja o **maior concurso da história da perícia do Ceará**. O governo ainda não divulgou o número de vagas, e esse dado não faz parte da entrevista do governador.
 
 ## O que ainda não se sabe
 
@@ -56,7 +56,7 @@ O Clube acompanha o concurso no mapa: veja a [situação do Ceará](/?uf=CE), at
 Sim, pelo governador Elmano de Freitas, em entrevista à Rádio O POVO CBN noticiada em 30 de dezembro de 2026. O lançamento é previsto para 2027. Ainda não há edital nem banca.
 
 ### Quantas vagas terá o concurso da Pefoce para médico legista?
-O número oficial ainda não foi divulgado. A apuração do Clube Forense é de que será o maior concurso de perícia do Ceará. Em 2021 foram 20 vagas imediatas e 40 de cadastro de reserva para médico perito-legista.
+O número oficial ainda não foi divulgado. A apuração do Clube Forense é de que será o maior concurso da história da perícia do Ceará. Em 2021 foram 20 vagas imediatas e 40 de cadastro de reserva para médico perito-legista.
 
 ### As 3 mil vagas anunciadas no Ceará são da perícia?
 Não. São 3 mil aprovados do concurso da Secretaria da Educação (Seduc) que o governo se comprometeu a chamar.
