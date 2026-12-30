@@ -649,8 +649,8 @@ create table if not exists mentoria_espera (
 );
 `,
 
-  // Quem pediu entrada no grupo exclusivo do WhatsApp (/grupo-exclusivo), com o
-  // que declarou na verificação. Uma linha por e-mail; repetir atualiza.
+  // Quem se inscreveu em /grupo-exclusivo e o perfil que marcou. Uma linha por
+  // e-mail; repetir atualiza.
   `
 create table if not exists grupo_exclusivo (
   id            bigserial primary key,
@@ -658,10 +658,6 @@ create table if not exists grupo_exclusivo (
   nome          text not null,
   email         text not null unique,
   celular       text not null,
-  crm           text,
-  crm_uf        text,
-  faculdade     text,
-  periodo       text,
   utm           jsonb,
   criado_em     timestamptz not null default now(),
   atualizado_em timestamptz not null default now()

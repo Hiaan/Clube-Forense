@@ -1,5 +1,6 @@
 // Quem se cadastrou pelo muro do mapa.
 
+import { rotuloPerfil, vaiParaOGrupo } from "../../../grupo-exclusivo/perfis";
 import { listarGrupo } from "../../../lib/grupoRepo";
 import { listarLeads, resumoLeads } from "../../../lib/leadsRepo";
 import { listarMentoria } from "../../../lib/mentoriaRepo";
@@ -78,20 +79,20 @@ export default async function PainelLeads() {
         </div>
       )}
 
-      {/* GRUPO EXCLUSIVO DO WHATSAPP (/grupo-exclusivo): o que cada um declarou. */}
+      {/* GRUPO EXCLUSIVO DO WHATSAPP (/grupo-exclusivo): todos os perfis, com ou sem convite. */}
       <section className="mb-8">
         <h2 className="text-lg font-bold text-gray-900">Grupo exclusivo do WhatsApp</h2>
         <p className="mb-3 mt-1 text-sm text-gray-500">
           {grupo?.length
-            ? `${grupo.length} pessoa(s) receberam o convite em mapa.clubeforense.com.br/grupo-exclusivo. CRM e faculdade são declarados por elas, não conferidos.`
-            : "Ninguém pediu entrada ainda. Página: mapa.clubeforense.com.br/grupo-exclusivo."}
+            ? `${grupo.length} inscrição(ões) em mapa.clubeforense.com.br/grupo-exclusivo: ${grupo.filter((g) => vaiParaOGrupo(g.perfil)).length} de médicos e estudantes (receberam o convite) e ${grupo.filter((g) => !vaiParaOGrupo(g.perfil)).length} de outros perfis (para contato).`
+            : "Ninguém se inscreveu ainda. Página: mapa.clubeforense.com.br/grupo-exclusivo."}
         </p>
         {grupo && grupo.length > 0 && (
           <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
             <table className="w-full min-w-[760px] text-sm">
               <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
                 <tr>
-                  {["Perfil", "Verificação", "Nome", "E-mail", "WhatsApp", "Origem", "Quando"].map((t) => (
+                  {["Perfil", "Convite", "Nome", "E-mail", "WhatsApp", "Origem", "Quando"].map((t) => (
                     <th key={t} className="px-4 py-3 font-semibold">{t}</th>
                   ))}
                 </tr>
@@ -99,10 +100,8 @@ export default async function PainelLeads() {
               <tbody className="divide-y divide-gray-100">
                 {grupo.map((g) => (
                   <tr key={g.email} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-600">{g.perfil === "medico" ? "Médico" : "Estudante"}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900">
-                      {g.perfil === "medico" ? `CRM ${g.crmUf} ${g.crm}` : `${g.faculdade} · ${g.periodo}º período`}
-                    </td>
+                    <td className="px-4 py-3 text-gray-600">{rotuloPerfil(g.perfil)}</td>
+                    <td className="px-4 py-3 text-gray-600">{vaiParaOGrupo(g.perfil) ? "Recebeu" : "Não"}</td>
                     <td className="px-4 py-3 font-medium text-gray-900">{g.nome}</td>
                     <td className="px-4 py-3 text-gray-600">{g.email}</td>
                     <td className="px-4 py-3 text-gray-600">

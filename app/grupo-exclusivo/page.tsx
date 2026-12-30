@@ -8,7 +8,6 @@ import Link from "next/link";
 
 import BotaoWhatsApp from "../black/BotaoWhatsApp";
 import { PROFESSORES } from "../black/professores";
-import { ESTADOS } from "../monitor/lib/estados";
 import FormGrupo from "./FormGrupo";
 
 export const metadata: Metadata = {
@@ -22,11 +21,10 @@ const VANTAGENS = [
   ["Aprenda com médicos legistas", "Os professores do Clube já exercem o cargo que você quer."],
   ["Informação em primeira mão", "Edital, banca e autorização de concurso assim que saem."],
   ["Conteúdo exclusivo", "Materiais gratuitos de Medicina Legal e avisos das lives."],
-  ["Vagas limitadas", "Só médicos e estudantes de medicina entram."],
+  ["Vagas limitadas", "O acesso ao grupo é restrito. Faça sua inscrição para participar."],
 ];
 
 export default function GrupoExclusivoPage() {
-  const ufs = ESTADOS.map((e) => ({ uf: e.uf, nome: e.nome })).sort((a, b) => a.uf.localeCompare(b.uf));
   return (
     <div className="min-h-screen overflow-x-clip bg-[#0b0b0d] text-white">
       <div className="relative">
@@ -54,7 +52,7 @@ export default function GrupoExclusivoPage() {
                 />
               </div>
               <div id="entrar" className="scroll-mt-6 rounded-3xl border-2 border-[#ffcd07] bg-gradient-to-b from-[#1d1a10] to-[#0b0b0d] p-5 sm:p-7">
-                <FormGrupo ufs={ufs} />
+                <FormGrupo />
               </div>
             </div>
           </div>
