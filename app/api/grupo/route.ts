@@ -34,8 +34,8 @@ export async function POST(request: Request): Promise<Response> {
 
   const utm = Object.fromEntries(
     Object.entries((d.utm ?? {}) as Record<string, unknown>)
-      .filter(([k, v]) => /^utm_(source|medium|campaign|content|term)$/.test(k) && typeof v === "string")
-      .map(([k, v]) => [k, String(v).slice(0, 120)]),
+      .filter(([k, v]) => /^(utm_(source|medium|campaign|content|term)|entrada|referencia|anuncio)$/.test(k) && typeof v === "string")
+      .map(([k, v]) => [k, String(v).slice(0, 200)]),
   );
   const ok = await inscreverNoGrupo({
     perfil, nome, email, celular,

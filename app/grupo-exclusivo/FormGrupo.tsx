@@ -9,10 +9,22 @@ import { useState } from "react";
 import { rastrear } from "../components/PixelMeta";
 import { PERFIS } from "./perfis";
 
-function utmDaSessao(): Record<string, string> {
+/** De onde a visita veio (ver components/rastro.ts): UTM, site e anúncio. */
+function origemDaSessao(): Record<string, string> {
   try {
-    const s = JSON.parse(window.sessionStorage.getItem("cf_origem") ?? "null") as { utm?: Record<string, string> } | null;
-    return s?.utm ?? {};
+    const s = JSON.parse(window.sessionStorage.getItem("cf_origem") ?? "null") as {
+      utm?: Record<string, string>;
+      entrada?: string;
+      referencia?: string;
+      fbclid?: boolean;
+      gclid?: boolean;
+    } | null;
+    return {
+      ...(s?.utm ?? {}),
+      ...(s?.entrada ? { entrada: s.entrada } : {}),
+      ...(s?.referencia ? { referencia: s.referencia } : {}),
+      ...(s?.gclid ? { anuncio: "Google" } : s?.fbclid ? { anuncio: "Meta" } : {}),
+    };
   } catch {
     return {};
   }
@@ -42,7 +54,7 @@ export default function FormGrupo() {
           nome: f.get("nome"),
           email: f.get("email"),
           celular: f.get("celular"),
-          utm: utmDaSessao(),
+          utm: origemDaSessao(),
         }),
       });
       const d = (await r.json().catch(() => ({}))) as { ok?: boolean; mensagem?: string; convite?: string };

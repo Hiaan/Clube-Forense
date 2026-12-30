@@ -12,7 +12,7 @@ import { bancoConfigurado, garantirEsquema, sql } from "./db";
 
 export const COOKIE_VISTO = "cf_admin_visto";
 
-export type Secao = "blog" | "estados" | "leads" | "vendas" | "origem";
+export type Secao = "blog" | "estados" | "leads" | "grupo" | "vendas" | "origem";
 
 export type Novidades = Partial<Record<Secao, number>>;
 
@@ -48,11 +48,12 @@ export async function lerNovidades(vistos: Record<string, number>): Promise<Novi
   } catch {
     return {};
   }
-  const [blog, estados, leads, vendas, origem] = await Promise.all([
+  const [blog, estados, leads, grupo, vendas, origem] = await Promise.all([
     contar("select count(*)::int as n from posts where status = 'revisao'", []),
     // Publicações novas que o vigia (diários oficiais, Google Notícias) achou.
     contar("select count(*)::int as n from vigia_publicacoes where visto_em > $1", [desde(vistos, "estados")]),
     contar("select count(*)::int as n from leads where criado_em > $1", [desde(vistos, "leads")]),
+    contar("select count(*)::int as n from grupo_exclusivo where criado_em > $1", [desde(vistos, "grupo")]),
     contar("select count(*)::int as n from vendas where paga and coalesce(paga_em, atualizado_em) > $1", [
       desde(vistos, "vendas"),
     ]),
@@ -60,5 +61,5 @@ export async function lerNovidades(vistos: Record<string, number>): Promise<Novi
       desde(vistos, "origem"),
     ]),
   ]);
-  return { blog, estados, leads, vendas, origem };
+  return { blog, estados, leads, grupo, vendas, origem };
 }

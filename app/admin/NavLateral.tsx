@@ -16,6 +16,7 @@ const SECAO: Record<string, Secao> = {
   "/admin/estados": "estados",
   "/admin/posts": "blog",
   "/admin/leads": "leads",
+  "/admin/grupo": "grupo",
   "/admin/vendas": "vendas",
   "/admin/origem": "origem",
 };
@@ -40,6 +41,7 @@ const ITENS: { href: string; rotulo: string; icone: NomeIcone }[] = [
   { href: "/admin/provas", rotulo: "Provas e ranking", icone: "podio" },
   { href: "/admin/aprovados", rotulo: "Aprovados", icone: "estrela" },
   { href: "/admin/leads", rotulo: "Leads", icone: "pessoas" },
+  { href: "/admin/grupo", rotulo: "Leads do grupo", icone: "pessoas" },
   { href: "/admin/vendas", rotulo: "Vendas", icone: "dinheiro" },
   { href: "/admin/origem", rotulo: "Origem das vendas", icone: "estrela" },
   { href: "/admin/relatorio-anuncios", rotulo: "Relatório financeiro", icone: "dinheiro" },

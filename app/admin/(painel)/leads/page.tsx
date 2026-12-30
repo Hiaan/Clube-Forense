@@ -1,7 +1,5 @@
 // Quem se cadastrou pelo muro do mapa.
 
-import { rotuloPerfil, vaiParaOGrupo } from "../../../grupo-exclusivo/perfis";
-import { listarGrupo } from "../../../lib/grupoRepo";
 import { listarLeads, resumoLeads } from "../../../lib/leadsRepo";
 import { listarMentoria } from "../../../lib/mentoriaRepo";
 import { ESTADO_POR_UF } from "../../../monitor/lib/estados";
@@ -22,12 +20,7 @@ function quando(iso: string): string {
 }
 
 export default async function PainelLeads() {
-  const [leads, resumo, mentoria, grupo] = await Promise.all([
-    listarLeads(),
-    resumoLeads(),
-    listarMentoria(),
-    listarGrupo(),
-  ]);
+  const [leads, resumo, mentoria] = await Promise.all([listarLeads(), resumoLeads(), listarMentoria()]);
 
   if (leads === null) {
     return (
@@ -78,46 +71,6 @@ export default async function PainelLeads() {
           ))}
         </div>
       )}
-
-      {/* GRUPO EXCLUSIVO DO WHATSAPP (/grupo-exclusivo): todos os perfis, com ou sem convite. */}
-      <section className="mb-8">
-        <h2 className="text-lg font-bold text-gray-900">Grupo exclusivo do WhatsApp</h2>
-        <p className="mb-3 mt-1 text-sm text-gray-500">
-          {grupo?.length
-            ? `${grupo.length} inscrição(ões) em mapa.clubeforense.com.br/grupo-exclusivo: ${grupo.filter((g) => vaiParaOGrupo(g.perfil)).length} de médicos e estudantes (receberam o convite) e ${grupo.filter((g) => !vaiParaOGrupo(g.perfil)).length} de outros perfis (para contato).`
-            : "Ninguém se inscreveu ainda. Página: mapa.clubeforense.com.br/grupo-exclusivo."}
-        </p>
-        {grupo && grupo.length > 0 && (
-          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase tracking-wide text-gray-500">
-                <tr>
-                  {["Perfil", "Convite", "Nome", "E-mail", "WhatsApp", "Origem", "Quando"].map((t) => (
-                    <th key={t} className="px-4 py-3 font-semibold">{t}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {grupo.map((g) => (
-                  <tr key={g.email} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-600">{rotuloPerfil(g.perfil)}</td>
-                    <td className="px-4 py-3 text-gray-600">{vaiParaOGrupo(g.perfil) ? "Recebeu" : "Não"}</td>
-                    <td className="px-4 py-3 font-medium text-gray-900">{g.nome}</td>
-                    <td className="px-4 py-3 text-gray-600">{g.email}</td>
-                    <td className="px-4 py-3 text-gray-600">
-                      <a href={`https://wa.me/${g.celular.length <= 11 ? "55" : ""}${g.celular}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline">
-                        {g.celular}
-                      </a>
-                    </td>
-                    <td className="px-4 py-3 text-gray-600">{g.utm?.utm_source ?? "—"}</td>
-                    <td className="px-4 py-3 text-gray-600">{quando(g.criadoEm)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
 
       {/* LISTA DE ESPERA DA MENTORIA (/listamentoria). Em cima,
           porque é o lead mais quente: quem pediu para entrar. */}
