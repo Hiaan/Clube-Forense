@@ -19,7 +19,7 @@ const impacto = Anton({
 });
 
 const descricao =
-  "Mentoria individualizada e personalizada em Medicina Legal com o Dr. Miguel Souza, médico legista de carreira, doutorando em Perícias Forenses e instrutor de Academia de Polícia. O plano nasce de uma reunião gratuita: perfil, rotina, pontos fortes e fracos.";
+  "Mentoria individualizada e personalizada em Medicina Legal com o Dr. Miguel Souza, médico legista de carreira, doutorando em Perícias Forenses e instrutor de Academia de Polícia. O plano nasce de uma conversa direta com ele: perfil, rotina, pontos fortes e fracos.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Mentoria Individualizada em Medicina Legal — Dr. Miguel Souza",
     description:
-      "Não é a mesma mentoria para todo mundo: o seu plano de estudo nasce de uma reunião individual e gratuita.",
+      "Não é a mesma mentoria para todo mundo: o seu plano de estudo nasce de uma conversa individual comigo.",
     type: "website",
     locale: "pt_BR",
     siteName: SITE.nome,

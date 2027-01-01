@@ -1,7 +1,7 @@
 // Página de captura do grupo MedLegal Dose Diária.
 //
 // Fica dentro do mesmo site da mentoria, em /dose-diaria, com o mesmo
-// visual, mas sem o menu nem o agendamento: o único caminho é a inscrição.
+// visual, mas sem o menu nem o formulário da mentoria: o único caminho é a inscrição.
 
 import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";

@@ -1,6 +1,6 @@
 "use client";
 
-// Botão de agendar preso ao pé da tela no celular.
+// Botão de contato preso ao pé da tela no celular.
 //
 // Aparece depois que o botão da capa sai da tela e some quando o formulário
 // entra — dois botões iguais disputando o mesmo espaço só atrapalham.
@@ -12,7 +12,7 @@ export default function BarraFixa() {
 
   useEffect(() => {
     const topo = document.getElementById("topo");
-    const agendar = document.getElementById("agendar");
+    const agendar = document.getElementById("contato");
     if (!topo || !agendar) return;
 
     let passouDoTopo = false;
@@ -37,11 +37,11 @@ export default function BarraFixa() {
       aria-hidden={!visivel}
     >
       <a
-        href="#agendar"
+        href="#contato"
         tabIndex={visivel ? 0 : -1}
         className="flex items-center justify-between rounded-full bg-destaque px-6 py-3.5 text-sm font-bold uppercase text-preto"
       >
-        Agendar reunião gratuita <span aria-hidden>→</span>
+        Falar comigo no WhatsApp <span aria-hidden>→</span>
       </a>
     </div>
   );

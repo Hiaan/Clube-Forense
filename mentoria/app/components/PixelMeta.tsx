@@ -3,7 +3,7 @@
 // Pixel da Meta (Facebook/Instagram) do Medicina Forensis.
 //
 // Fica no layout raiz para ver a jornada inteira: chegou pela página do grupo,
-// depois foi para a mentoria e agendou. É um pixel próprio, separado do Clube
+// depois foi para a mentoria e chamou no WhatsApp. É um pixel próprio, separado do Clube
 // Forense, para que público e conversões dos dois não se misturem.
 //
 // O script é injetado à mão, como no site do Clube: nesta versão do Next o
@@ -58,7 +58,7 @@ function instalar() {
 /**
  * Dispara um evento padrão da Meta. Usado nos formulários:
  * `Lead` (entrou no grupo Dose Diária), `Contact` (deixou os dados na mentoria)
- * e `Schedule` (confirmou a reunião da mentoria).
+ * e `Schedule` (terminou o formulário da mentoria e foi para o WhatsApp).
  */
 export function eventoPixel(nome: string, dados?: Record<string, unknown>) {
   try {

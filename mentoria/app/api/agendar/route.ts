@@ -1,14 +1,11 @@
-// Recebe o formulário de agendamento e avisa o Miguel no WhatsApp.
+// Recebe as respostas do formulário da mentoria (o último passo, antes de a
+// pessoa ir para o WhatsApp do Miguel) e as registra na planilha.
+//
+// A rota mantém o nome antigo para não quebrar quem estiver com a página
+// aberta numa versão anterior.
 
-import {
-  dataPorExtenso,
-  dataValida,
-  horarioCurto,
-  horarioValido,
-} from "../../../lib/agenda";
 import { lerContato } from "../../../lib/contato";
 import { notificarMiguel } from "../../../lib/notificar";
-import { WHATSAPP_MIGUEL } from "../../../lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +28,6 @@ interface Corpo {
   /** Se já estuda para se tornar legista: "sim" ou "nao". */
   estuda?: string;
   concurso?: string;
-  data?: string;
-  horario?: string;
   /** Armadilha para robô: campo invisível que gente não preenche. */
   site?: string;
 }
@@ -56,42 +51,15 @@ export async function POST(request: Request) {
   const situacao = SITUACOES[corpo.situacao ?? ""];
   const estuda = ESTUDA[corpo.estuda ?? ""];
   const concurso = (corpo.concurso ?? "").trim().slice(0, 400);
-  const data = corpo.data ?? "";
-  const horario = corpo.horario ?? "";
 
   if (typeof contato === "string") return erro(contato);
   if (!situacao) return erro("Conte se você já é médico(a) ou se está se formando.");
   if (!estuda) return erro("Conte se você já estuda para se tornar legista.");
   if (corpo.estuda === "sim" && !concurso) return erro("Escolha o concurso que te interessa.");
-  // Dia e horário agora são escolhidos na página de agendamento do Google.
-  // Se vierem do formulário antigo, continuam sendo validados.
-  const comHorario = Boolean(data || horario);
-  if (comHorario && !dataValida(data)) return erro("Escolha um dia a partir de amanhã.");
-  if (comHorario && !horarioValido(horario)) return erro("Escolha um horário.");
 
-  const entregue = await notificarMiguel({
-    ...contato,
-    situacao,
-    estuda,
-    concurso,
-    data,
-    horario,
-    dataLegivel: comHorario
-      ? `${dataPorExtenso(data)}, às ${horarioCurto(horario)}`
-      : "Escolhe o horário na agenda do Google",
-  });
-
-  // Com o WhatsApp do Miguel configurado, a própria pessoa manda os dados para
-  // ele ao confirmar; o aviso automático passa a ser um extra, não o único
-  // registro do agendamento.
-  // O horário é marcado no Google Agenda, que já avisa o Miguel; estas
-  // respostas são um extra para ele chegar preparado à reunião.
-  if (!entregue && !WHATSAPP_MIGUEL && comHorario) {
-    return erro(
-      "Não conseguimos registrar seu agendamento agora. Tente de novo em instantes.",
-      502,
-    );
-  }
+  // A pessoa segue para o WhatsApp de qualquer jeito, com as respostas na
+  // mensagem; este registro é um extra, então não trava o caminho dela.
+  await notificarMiguel({ ...contato, situacao, estuda, concurso });
 
   return Response.json({ ok: true });
 }

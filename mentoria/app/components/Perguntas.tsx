@@ -2,12 +2,12 @@
 
 const PERGUNTAS = [
   {
-    p: "Como é a reunião?",
-    r: "Uma conversa individual comigo, pelo Google Meet — e é dela que nasce a sua mentoria. Quero entender seu perfil, sua rotina, seus pontos fortes e fracos e qual prova você tem em vista, para montar o plano de ação certo para você.",
+    p: "Como é o primeiro contato?",
+    r: "Você preenche o formulário e vai direto para o meu WhatsApp, com as suas respostas já na mensagem. É dessa conversa que nasce a sua mentoria: quero entender seu perfil, sua rotina, seus pontos fortes e fracos e qual prova você tem em vista, para montar o plano de ação certo para você.",
   },
   {
     p: "A mentoria é igual para todo mundo?",
-    r: "Não. O conteúdo cobre toda a Medicina Legal, mas o plano, os encontros e a estratégia são montados a partir da nossa primeira reunião. Cada aluno tem o seu plano, com mais peso onde ele mais precisa.",
+    r: "Não. O conteúdo cobre toda a Medicina Legal, mas o plano, os encontros e a estratégia são montados a partir da nossa primeira conversa. Cada aluno tem o seu plano, com mais peso onde ele mais precisa.",
   },
   {
     p: "Preciso já ser médico(a)?",

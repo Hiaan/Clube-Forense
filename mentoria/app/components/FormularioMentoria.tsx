@@ -1,19 +1,15 @@
 "use client";
 
-// Agendamento da reunião em três passos.
+// Formulário da mentoria em três passos, que termina no WhatsApp do Miguel.
 //
 // Nome, e-mail e WhatsApp vêm primeiro e são enviados assim que a pessoa
 // avança (`/api/contato`): o contato fica guardado mesmo que ela desista nas
-// perguntas ou na agenda. As respostas das perguntas vão quando ela chega à
-// agenda (`/api/agendar`).
-//
-// O dia e o horário são escolhidos na página de agendamento do Google Agenda
-// do Miguel, incorporada no último passo: ele controla a disponibilidade por
-// lá, e o Google manda a confirmação com o link do Meet.
+// perguntas. As respostas vão quando ela termina (`/api/agendar`), e então
+// ela é levada ao WhatsApp do Miguel com tudo já escrito na mensagem.
 
 import { useRef, useState, type FormEvent } from "react";
 
-import { AGENDA_GOOGLE, LINK_GRUPO_CASOS, WHATSAPP_MIGUEL } from "../../lib/site";
+import { LINK_GRUPO_CASOS, WHATSAPP_MIGUEL } from "../../lib/site";
 import { eventoPixel } from "./PixelMeta";
 
 type Passo = 1 | 2 | 3;
@@ -45,7 +41,7 @@ const SITUACOES = [
   },
 ];
 
-const PASSOS = ["Seus dados", "Momento", "Agenda"];
+const PASSOS = ["Seus dados", "Momento", "WhatsApp"];
 
 /** Estados com concurso em vista, mostrados primeiro. */
 const ESTADOS_DESTAQUE = ["Distrito Federal", "Tocantins", "Maranhão", "Pernambuco"];
@@ -68,11 +64,9 @@ const campo =
 const opcaoBase = "border transition";
 const opcaoAtiva = "border-destaque bg-destaque text-preto";
 
-/** O Google só deixa incorporar a página de agendamento com `gv=true`. */
-const AGENDA_INCORPORADA = `${AGENDA_GOOGLE}${AGENDA_GOOGLE.includes("?") ? "&" : "?"}gv=true`;
 const opcaoInativa = "border-white/10 bg-white/[0.03] hover:border-white/30";
 
-export default function Agendamento() {
+export default function FormularioMentoria() {
   const [passo, setPasso] = useState<Passo>(1);
   const [pergunta, setPergunta] = useState<Pergunta>("situacao");
   const [situacao, setSituacao] = useState("");
@@ -99,7 +93,7 @@ export default function Agendamento() {
   const [telefone, setTelefone] = useState("");
   const [estado, setEstado] = useState<Estado>({ fase: "editando" });
 
-  // Liga o contato do primeiro passo ao agendamento do último.
+  // Liga o contato do primeiro passo às respostas do último.
   const id = useRef("");
   const robo = useRef("");
 
@@ -133,10 +127,22 @@ export default function Agendamento() {
     setPasso(2);
   }
 
-  // Guarda as respostas e abre a agenda. Se o envio falhar, a pessoa segue
-  // mesmo assim: os dados de contato já foram salvos no primeiro passo, e
-  // perder a reunião por causa disso seria pior.
-  async function irParaAgenda() {
+  // A mensagem chega ao Miguel com as respostas do formulário já escritas.
+  const mensagemWhatsapp = [
+    `Olá, Dr. Miguel! Sou ${nome.trim()} e vim pelo site da mentoria.`,
+    "",
+    `*Situação:* ${SITUACOES.find((op) => op.valor === situacao)?.titulo ?? ""}`,
+    `*Já estuda para legista:* ${estuda === "sim" ? "Sim" : "Ainda não"}`,
+    ...(estuda === "sim" && concurso ? [`*Concurso de interesse:* ${concurso}`] : []),
+    `*E-mail:* ${email.trim()}`,
+  ].join("\n");
+  const linkWhatsapp = `https://wa.me/${WHATSAPP_MIGUEL}?text=${encodeURIComponent(mensagemWhatsapp)}`;
+
+  // Guarda as respostas e leva ao WhatsApp. Se o envio falhar, a pessoa segue
+  // mesmo assim: o contato já foi salvo no primeiro passo, e perder a conversa
+  // por causa disso seria pior. O último passo fica na tela com o botão, para
+  // quem voltar ao site ou se o WhatsApp não abrir sozinho.
+  async function irParaWhatsapp() {
     setEstado({ fase: "enviando" });
     await postar("/api/agendar", {
       id: id.current,
@@ -149,25 +155,11 @@ export default function Agendamento() {
       site: robo.current,
     });
     setEstado({ fase: "editando" });
-    eventoPixel("Schedule", { content_name: "Mentoria — abriu a agenda da reunião gratuita" });
+    eventoPixel("Schedule", { content_name: "Mentoria — foi para o WhatsApp" });
     setPasso(3);
-    document.getElementById("agendar")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("contato")?.scrollIntoView({ behavior: "smooth" });
+    if (WHATSAPP_MIGUEL) window.location.href = linkWhatsapp;
   }
-
-  // Depois de marcar no Google, a pessoa avisa o Miguel pelo WhatsApp com as
-  // respostas do formulário já escritas; só falta ela dizer o dia e a hora.
-  const mensagemWhatsapp = [
-    `Olá, Dr. Miguel! Sou ${nome.trim()} e acabei de marcar a reunião gratuita da mentoria pela sua agenda.`,
-    "",
-    "*Dia e horário que marquei:* ",
-    `*Situação:* ${SITUACOES.find((op) => op.valor === situacao)?.titulo ?? ""}`,
-    `*Já estuda para legista:* ${estuda === "sim" ? "Sim" : "Ainda não"}`,
-    ...(estuda === "sim" && concurso ? [`*Concurso de interesse:* ${concurso}`] : []),
-    `*E-mail:* ${email.trim()}`,
-  ].join("\n");
-  const linkWhatsapp = WHATSAPP_MIGUEL
-    ? `https://wa.me/${WHATSAPP_MIGUEL}?text=${encodeURIComponent(mensagemWhatsapp)}`
-    : "";
 
   const cartao =
     "relative min-w-0 rounded-3xl border border-white/10 bg-carvao/90 p-5 shadow-[0_40px_120px_-40px_rgba(95,211,154,0.35)] backdrop-blur sm:p-7";
@@ -256,7 +248,7 @@ export default function Agendamento() {
                 onClick={() => {
                   setEstuda(op.valor);
                   if (op.valor === "sim") setPergunta("concurso");
-                  else irParaAgenda();
+                  else irParaWhatsapp();
                 }}
                 className={`rounded-2xl p-4 text-left ${opcaoBase} ${
                   estuda === op.valor ? "border-destaque bg-destaque/10" : opcaoInativa
@@ -346,7 +338,7 @@ export default function Agendamento() {
             <button
               type="button"
               disabled={!concurso || estado.fase === "enviando"}
-              onClick={irParaAgenda}
+              onClick={irParaWhatsapp}
               className="rounded-full bg-destaque px-7 py-3.5 text-sm font-bold uppercase text-preto transition hover:bg-destaque-claro disabled:cursor-not-allowed disabled:opacity-30"
             >
               Continuar →
@@ -357,42 +349,18 @@ export default function Agendamento() {
 
       {passo === 3 && (
         <div className="animate-surgir">
-          <h3 className="text-xl font-bold sm:text-2xl">Escolha o dia e o horário</h3>
+          <h3 className="text-xl font-bold sm:text-2xl">Tudo certo! Agora é no WhatsApp</h3>
           <p className="mt-1 text-sm leading-relaxed text-osso/60">
-            Os horários abaixo são os que eu tenho livres. Depois de marcar, você recebe a confirmação por e-mail
-            com o link do Google Meet.
+            A mensagem já vai com as suas respostas. É só enviar que eu te respondo por lá.
           </p>
-          <div className="-mx-5 mt-5 overflow-hidden bg-white sm:-mx-7 sm:rounded-2xl">
-            <iframe
-              src={AGENDA_INCORPORADA}
-              title="Agenda da reunião gratuita"
-              className="block h-[720px] w-full border-0"
-              loading="lazy"
-            />
-          </div>
-          <a
-            href={AGENDA_GOOGLE}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 block text-center text-sm font-bold text-destaque underline-offset-4 hover:underline"
-          >
-            A agenda não abriu? Toque aqui para abrir em outra aba
-          </a>
-          {linkWhatsapp && (
-            <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-              <p className="font-bold uppercase">Já marcou? Me avise no WhatsApp</p>
-              <p className="mt-1 text-sm leading-relaxed text-osso/65">
-                A mensagem já vai com as suas respostas. É só completar o dia e o horário que você escolheu.
-              </p>
-              <a
-                href={linkWhatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-verde px-6 py-4 text-sm font-bold uppercase text-preto transition hover:brightness-110"
-              >
-                Avisar pelo WhatsApp <span aria-hidden className="text-xl">→</span>
-              </a>
-            </div>
+          {WHATSAPP_MIGUEL && (
+            <a
+              href={linkWhatsapp}
+              className="group mt-6 flex items-center justify-between gap-4 rounded-2xl bg-verde px-6 py-4 text-base font-bold uppercase text-preto transition hover:brightness-110"
+            >
+              Abrir o WhatsApp
+              <span aria-hidden className="text-2xl transition group-hover:translate-x-1">→</span>
+            </a>
           )}
           {LINK_GRUPO_CASOS && (
             <div className="mt-6 rounded-2xl border border-verde/30 bg-verde/10 p-5">
@@ -426,7 +394,7 @@ export default function Agendamento() {
           </div>
 
           <h3 className="text-xl font-bold sm:text-2xl">Preencha seus dados</h3>
-          <p className="mt-1 text-sm text-osso/55">Para eu entrar em contato e confirmar a sua reunião.</p>
+          <p className="mt-1 text-sm text-osso/55">Para eu saber com quem estou falando.</p>
           <div className="mt-5 grid gap-4">
             <label>
               <span className={rotulo}>Nome completo</span>

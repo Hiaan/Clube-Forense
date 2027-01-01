@@ -1,5 +1,5 @@
 // Primeiro passo do formulário: guarda o contato assim que a pessoa deixa
-// nome, e-mail e WhatsApp, antes das perguntas e da agenda.
+// nome, e-mail e WhatsApp, antes das perguntas.
 
 import { lerContato, type CorpoContato } from "../../../lib/contato";
 import { notificarContato } from "../../../lib/notificar";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   }
 
   // Se o aviso falhar, a pessoa segue mesmo assim: os dados vão de novo, com
-  // o resto, no fim do agendamento. Travar aqui só faria perder o contato.
+  // o resto, no fim do formulário. Travar aqui só faria perder o contato.
   const entregue = await notificarContato(contato);
   return Response.json({ ok: true, guardado: entregue });
 }

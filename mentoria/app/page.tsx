@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 
-import Agendamento from "./components/Agendamento";
+import FormularioMentoria from "./components/FormularioMentoria";
 import BarraFixa from "./components/BarraFixa";
 import PassoAPasso from "./components/PassoAPasso";
 import RetratoPericial from "./components/RetratoPericial";
@@ -35,10 +35,10 @@ function Pilula({ children, cor = "destaque" }: { children: React.ReactNode; cor
   );
 }
 
-function BotaoAgendar({ className = "", texto = "Agendar reunião gratuita" }: { className?: string; texto?: string }) {
+function BotaoContato({ className = "", texto = "Falar comigo no WhatsApp" }: { className?: string; texto?: string }) {
   return (
     <a
-      href="#agendar"
+      href="#contato"
       className={`group inline-flex items-center justify-center gap-3 rounded-full bg-destaque px-8 py-4 text-sm font-bold uppercase tracking-wide text-preto shadow-[0_15px_40px_-12px_rgba(95,211,154,0.6)] transition hover:bg-destaque-claro ${className}`}
     >
       {texto}
@@ -67,7 +67,7 @@ const FAIXA = [
   "Treinamento de questões discursivas",
 ];
 
-/** O que a primeira reunião mapeia. */
+/** O que a primeira conversa mapeia. */
 const DIAGNOSTICO = [
   ["Seu perfil de concurseiro", "Como você estuda hoje, o que já viu e como aprende melhor."],
   ["Sua rotina real", "Plantões, família, cansaço: quanto tempo de estudo cabe de verdade na sua semana."],
@@ -94,7 +94,7 @@ const CREDENCIAIS = [
 
 const PASSOS = [
   {
-    titulo: "Reunião de diagnóstico",
+    titulo: "Conversa de diagnóstico",
     icone: <><path d="M9 4h6v3H9z" /><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3" /><path d="m9 14 2 2 4-4" /></>,
     texto:
       "É aqui que a sua mentoria nasce. Entendo seu perfil de concurseiro, sua rotina, sua prova-alvo, seus pontos fortes e, principalmente, onde estão as suas dificuldades e o que está faltando.",
@@ -160,10 +160,10 @@ export default function Pagina() {
             <Image src={logo} alt="Miguel Souza · Medicina Forensis" priority className="h-10 w-auto sm:h-12" />
           </a>
           <a
-            href="#agendar"
+            href="#contato"
             className="hidden rounded-full border border-destaque/50 px-5 py-2 text-xs font-bold uppercase tracking-wide text-destaque transition hover:bg-destaque hover:text-preto sm:inline-block"
           >
-            Reunião gratuita
+            Fale comigo
           </a>
         </div>
       </header>
@@ -183,13 +183,13 @@ export default function Pagina() {
                 <span className="block text-destaque">para futuros médicos-legistas</span>
               </h1>
               <p className="mt-6 max-w-xl animate-surgir text-lg leading-relaxed text-osso/70 [animation-delay:160ms]">
-                Tudo começa numa reunião: entendo o seu perfil, sua rotina, seus pontos fortes e fracos — e, a partir
+                Tudo começa numa conversa comigo: entendo o seu perfil, sua rotina, seus pontos fortes e fracos — e, a partir
                 disso, <strong className="font-bold text-osso">monto o plano de ação que vai te levar até a
                 aprovação</strong> com o meu ensino e acompanhamento durante cada etapa.
               </p>
 
               <div id="topo" className="mt-9 flex animate-surgir flex-col gap-4 [animation-delay:240ms] sm:flex-row sm:items-center">
-                <BotaoAgendar />
+                <BotaoContato />
                 <a href="#como-funciona" className="px-2 py-2 text-center text-sm font-bold uppercase tracking-wide text-osso/60 transition hover:text-osso">
                   Como funciona ↓
                 </a>
@@ -199,7 +199,7 @@ export default function Pagina() {
                   "Atendimento individualizado",
                   "Treinamento de questões discursivas",
                   "Suporte direto com o professor",
-                  "Reunião de diagnóstico gratuita",
+                  "Primeira conversa direto comigo",
                 ].map((t) => (
                   <li key={t} className="flex items-center gap-2">
                     <span className="grid size-4 place-items-center rounded-full bg-destaque text-[9px] font-bold text-preto">✓</span>
@@ -235,14 +235,14 @@ export default function Pagina() {
                 <span className="block text-destaque">por aluno.</span>
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-osso/70">
-                A mentoria nasce da nossa primeira reunião. Antes de qualquer cronograma, eu preciso entender quem é
+                A mentoria nasce da nossa primeira conversa. Antes de qualquer cronograma, eu preciso entender quem é
                 você como concurseiro — e só então monto os encontros, as aulas e o plano de estudo.
               </p>
             </div>
 
             <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr] lg:gap-10">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-osso/50">Na reunião, eu mapeio</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-osso/50">Na nossa conversa, eu mapeio</p>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                   {DIAGNOSTICO.map(([t, d], i) => (
                     <li key={t} className="rounded-2xl border border-white/10 bg-fundo/60 p-5">
@@ -285,7 +285,7 @@ export default function Pagina() {
                   </ul>
                   <p className="mt-6 border-t border-white/10 pt-5 text-sm leading-relaxed text-osso/65">
                     Toda a Medicina Legal está no plano. O que muda é onde colocamos mais peso — e isso sai da nossa
-                    reunião.
+                    conversa.
                   </p>
                 </div>
               </div>
@@ -328,7 +328,7 @@ export default function Pagina() {
             </div>
 
             <div className="mt-12">
-              <BotaoAgendar />
+              <BotaoContato />
             </div>
           </div>
         </section>
@@ -398,7 +398,7 @@ export default function Pagina() {
               <p className="text-xl font-bold uppercase sm:text-2xl">
                 Do diagnóstico à prova, <span className="text-destaque">comigo conferindo cada semana.</span>
               </p>
-              <BotaoAgendar className="mt-8" />
+              <BotaoContato className="mt-8" />
             </div>
           </div>
         </section>
@@ -646,19 +646,19 @@ export default function Pagina() {
           </div>
         </section>
 
-        {/* ───────── Agendamento ───────── */}
-        <section id="agendar" className="brilho-azul relative overflow-clip border-t border-destaque/20 px-4 py-24 sm:px-8 sm:py-32">
+        {/* ───────── Contato ───────── */}
+        <section id="contato" className="brilho-azul relative overflow-clip border-t border-destaque/20 px-4 py-24 sm:px-8 sm:py-32">
           <div aria-hidden className="textura-capa pointer-events-none absolute inset-0 opacity-70" />
           <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="lg:sticky lg:top-28">
-              <Pilula>Reunião gratuita</Pilula>
+              <Pilula>Fale comigo</Pilula>
               <h2 className="mt-6 text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-6xl">
-                Agende sua reunião
-                <span className="block text-destaque">comigo.</span>
+                Vamos conversar
+                <span className="block text-destaque">no WhatsApp.</span>
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-osso/70">
-                É dessa conversa que nasce a sua mentoria. Pelo Google Meet, eu entendo exatamente onde você está
-                para montar o melhor plano de ação até a sua aprovação.
+                Preencha seus dados e responda duas perguntas rápidas: você cai direto no meu WhatsApp, com as
+                suas respostas já na mensagem. É dessa conversa que nasce a sua mentoria.
               </p>
               <ul className="mt-8 space-y-4">
                 {[
@@ -676,7 +676,7 @@ export default function Pagina() {
                 ))}
               </ul>
             </div>
-            <Agendamento />
+            <FormularioMentoria />
           </div>
         </section>
 
@@ -686,7 +686,7 @@ export default function Pagina() {
             <div>
               <Pilula cor="preto">Perguntas frequentes</Pilula>
               <h2 className="mt-6 text-4xl font-bold uppercase leading-[0.95] tracking-tight sm:text-5xl">
-                Antes de agendar.
+                Antes de falar comigo.
               </h2>
             </div>
             <Perguntas />

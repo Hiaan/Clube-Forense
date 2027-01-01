@@ -1,5 +1,5 @@
-// Avisa o Miguel, no WhatsApp dele, de cada contato novo e de cada reunião
-// agendada.
+// Avisa o Miguel de cada contato novo da mentoria e de cada inscrição no
+// grupo.
 //
 // Há três canais, e cada um liga sozinho quando suas variáveis existem:
 //
@@ -10,17 +10,16 @@
 // - Z-API: pago, mais robusto, envia a partir de um número conectado.
 //   Variáveis: ZAPI_INSTANCIA, ZAPI_TOKEN, ZAPI_CLIENT_TOKEN e
 //   WHATSAPP_MIGUEL (o número que recebe, com 55 e DDD).
-// - Webhook genérico: recebe o agendamento em JSON, para quem quiser guardar
+// - Webhook genérico: recebe cada envio em JSON, para quem quiser guardar
 //   numa planilha ou CRM (Make, Zapier, n8n). Variável: AGENDAMENTO_WEBHOOK_URL.
 //
 // O formulário avisa duas vezes: quando a pessoa deixa nome, e-mail e
 // WhatsApp (o contato já fica guardado mesmo que ela desista no meio) e
-// quando termina de agendar. As duas mensagens levam o mesmo `id`, para o
+// quando termina as perguntas. As duas mensagens levam o mesmo `id`, para o
 // webhook juntar uma com a outra.
 //
-// O agendamento só é dado como recebido se ao menos um canal entregou. Sem
-// banco de dados, a mensagem é o único registro do contato; dizer "agendado"
-// quando nada chegou seria perder o lead em silêncio.
+// Um envio só conta como entregue se ao menos um canal entregou. Sem banco
+// de dados, a mensagem é o único registro do contato.
 
 export interface Contato {
   /** Gerado no navegador; o mesmo nas duas mensagens da mesma pessoa. */
@@ -30,13 +29,10 @@ export interface Contato {
   telefone: string;
 }
 
-export interface Agendamento extends Contato {
+export interface Respostas extends Contato {
   situacao: string;
   estuda: string;
   concurso: string;
-  data: string;
-  horario: string;
-  dataLegivel: string;
 }
 
 type Canal = { nome: string; enviar: () => Promise<void> };
@@ -108,7 +104,7 @@ function linkWhatsApp(telefone: string): string {
 export function mensagemContato(c: Contato): string {
   return [
     "*Novo contato — Mentoria*",
-    "_Preencheu os dados; ainda não terminou de agendar._",
+    "_Preencheu os dados; ainda não respondeu as perguntas._",
     "",
     `Nome: ${c.nome}`,
     `E-mail: ${c.email}`,
@@ -116,11 +112,9 @@ export function mensagemContato(c: Contato): string {
   ].join("\n");
 }
 
-export function montarMensagem(a: Agendamento): string {
+export function montarMensagem(a: Respostas): string {
   return [
-    "*Nova reunião agendada — Mentoria*",
-    "",
-    `*${a.dataLegivel}*`,
+    "*Mentoria — foi para o seu WhatsApp*",
     "",
     `Nome: ${a.nome}`,
     `Situação: ${a.situacao}`,
@@ -181,6 +175,7 @@ export function notificarContato(contato: Contato): Promise<boolean> {
   return enviar(mensagemContato(contato), { tipo: "contato", ...contato });
 }
 
-export function notificarMiguel(agendamento: Agendamento): Promise<boolean> {
-  return enviar(montarMensagem(agendamento), { tipo: "agendamento", ...agendamento });
+// O `tipo` continua "agendamento" para a planilha seguir separando as abas.
+export function notificarMiguel(respostas: Respostas): Promise<boolean> {
+  return enviar(montarMensagem(respostas), { tipo: "agendamento", ...respostas });
 }

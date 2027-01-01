@@ -1,5 +1,5 @@
 // Validação de nome, e-mail e WhatsApp, usada pelas duas rotas: a do contato
-// (primeiro passo do formulário) e a do agendamento (último).
+// (primeiro passo do formulário) e a das respostas (último).
 
 import type { Contato } from "./notificar";
 
