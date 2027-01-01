@@ -7,6 +7,7 @@
 // - Conta tudo que o Clube paga a terceiros (Eagle, equipe, fatura do cartão Cora).
 // - Meta, Google, Panda, as ferramentas (cartão da Clarear e o Claude, que vem na fatura do Cora), o programador e a Antônia contam inteiros, de quem quer
 //   que seja o Pix (Clube ou Clarear).
+// - A Eagle é paga no mês seguinte ao uso: cada pagamento conta no mês a que se refere.
 // - Repasses da Clarear para o Clube não são custo: só mostram a parte dela.
 // - Quando só um lado tem comprovante, o outro é estimado pela divisão 60/40.
 // - A taxa da plataforma de vendas (Eduzz ~4%, Appmax 2% desde 28/11) é custo.
@@ -396,7 +397,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
       </Cartao>
 
       <Cartao>
-        <Titulo sub="Tudo o que conta como custo, somado por mês. Os repasses da Clarear aparecem à parte: são a parte dela em custos que o Clube pagou, não um custo a mais.">
+        <Titulo sub="Tudo o que conta como custo, somado por mês. Os repasses da Clarear aparecem à parte: são a parte dela em custos que o Clube pagou, não um custo a mais. A Eagle entra no mês a que se refere: o que se paga num mês é do mês anterior.">
           Custos por mês
         </Titulo>
         <div className="overflow-x-auto">
