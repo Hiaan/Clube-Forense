@@ -14,6 +14,8 @@ export type CategoriaCusto = "cartao" | "eagle" | "equipe" | "metaPix" | "google
 export interface MesFinanceiro {
   chave: string; // "2026-01"
   custos: Partial<Record<CategoriaCusto, number>>;
+  /** Faturamento bruto informado à mão, para mês que não está no relatório da Eduzz. */
+  faturamento?: number;
   /** O que a Clarear devolveu ao Clube pela parte dela (só informativo). */
   repasses: number;
   /** Quantas linhas do mês são estimativas (parte de um lado calculada pelo outro). */

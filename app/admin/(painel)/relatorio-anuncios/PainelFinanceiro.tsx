@@ -28,8 +28,8 @@ const IMPOSTO_META = 0.12;
 
 /**
  * Taxa da plataforma de vendas, descontada do faturamento: cerca de 4% na Eduzz
- * e 2% na Appmax, que passou a vender a partir de 28/11/2026. O faturamento do
- * relatório é o da Eduzz, então os meses com dado pagam 4%.
+ * e 2% na Appmax, que passou a vender a partir de 28/11/2026. Até novembro
+ * o faturamento é o da Eduzz; o de dezembro foi informado pelo Hian.
  */
 function taxaDeVendas(chave: string): number {
   return chave >= "2026-12" ? 0.02 : 0.04;
@@ -149,7 +149,7 @@ function AbasLucro({ linhas }: { linhas: LinhaLucro[] }) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">Lucro</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Faturamento da Eduzz menos todos os custos do mês ({n} meses com vendas).</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Faturamento menos todos os custos do mês ({n} meses com vendas).</p>
         </div>
         <div role="tablist" className="inline-flex flex-wrap rounded-xl bg-[var(--soft)] p-1 text-sm font-semibold">
           {(
@@ -216,7 +216,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
     if (!fin) return [];
     return fin.meses.map((m, i) => {
       const a = anuncios.find((x) => x.chave === m.chave);
-      const bruto = a?.bruto ?? null;
+      const bruto = a?.bruto ?? m.faturamento ?? null;
       const custos = { ...m.custos, taxaVendas: bruto == null ? 0 : bruto * taxaDeVendas(m.chave) };
       const total = soma(custos);
       return { ...m, custos, i, nome: a?.nome ?? m.chave, total, bruto, resultado: bruto == null ? null : bruto - total };
@@ -263,7 +263,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi rotulo="Faturamento Eduzz" valor={BRL0.format(fat)} rodape={`${mesesComFat} meses com vendas`} />
+        <Kpi rotulo="Faturamento" valor={BRL0.format(fat)} rodape={`${mesesComFat} meses com vendas`} />
         <Kpi rotulo="Custo total" valor={BRL0.format(custo)} rodape="tudo o que saiu, Clube e Clarear" />
         <Kpi
           rotulo="Lucro"
@@ -277,7 +277,7 @@ export default function PainelFinanceiro({ fin, anuncios }: { fin: Financeiro | 
       <AbasLucro linhas={linhas.filter((l) => l.bruto != null && l.resultado != null) as LinhaLucro[]} />
 
       <Cartao>
-        <Titulo sub="Barra clara: faturamento da Eduzz. Barra colorida: custos do mês, por categoria. Toque num mês para ver os números.">
+        <Titulo sub="Barra clara: faturamento. Barra colorida: custos do mês, por categoria. Toque num mês para ver os números.">
           Faturamento × custos, mês a mês
         </Titulo>
         <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
